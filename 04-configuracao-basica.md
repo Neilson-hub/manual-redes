@@ -135,11 +135,18 @@ add address=b.st1.ntp.br
 
 *Bloco com Safe Mode: ligue agora (`Ctrl+X`).*
 
-Até o firewall definitivo do [capítulo 6](06-firewall.md), estas quatro regras bloqueiam tudo o que chega pela internet, menos as respostas ao que o próprio roteador e a rede pediram:
+Até o firewall definitivo do [capítulo 6](06-firewall.md), estas regras bloqueiam tudo o que chega pela internet, menos as respostas ao que o próprio roteador e a rede pediram. O IPv6 vem ativo no RouterOS 7 e tem firewall próprio, por isso ele também recebe regras provisórias:
 
 ```routeros
 /ip firewall filter
 add chain=input action=accept connection-state=established,related comment="PROV: respostas para o roteador"
+add chain=input action=drop in-interface-list=WAN comment="PROV: bloqueia acesso pela internet"
+add chain=forward action=accept connection-state=established,related comment="PROV: respostas para a rede"
+add chain=forward action=drop in-interface-list=WAN comment="PROV: bloqueia entrada pela internet"
+
+/ipv6 firewall filter
+add chain=input action=accept connection-state=established,related comment="PROV: respostas para o roteador"
+add chain=input action=accept protocol=icmpv6 comment="PROV: ICMPv6, necessario para o IPv6 funcionar"
 add chain=input action=drop in-interface-list=WAN comment="PROV: bloqueia acesso pela internet"
 add chain=forward action=accept connection-state=established,related comment="PROV: respostas para a rede"
 add chain=forward action=drop in-interface-list=WAN comment="PROV: bloqueia entrada pela internet"
@@ -149,6 +156,7 @@ Confira:
 
 ```routeros
 /ip firewall filter print where comment~"^PROV:"
+/ipv6 firewall filter print where comment~"^PROV:"
 ```
 
 Abra uma nova janela do Winbox em `192.168.88.1`. Se entrar, confirme o bloco com `Ctrl+X`.
@@ -289,7 +297,7 @@ Tente nesta ordem, da menos para a mais destrutiva:
 
 - [ ] Acesso pela `ether9` funcionando com o usuário `suporte`
 - [ ] Usuário `admin` desativado
-- [ ] Regras provisórias `PROV:` ativas **antes** de ligar as operadoras
+- [ ] Regras provisórias `PROV:` (IPv4 e IPv6) ativas **antes** de ligar as operadoras
 - [ ] Serviços desnecessários e portas sem uso desativados
 - [ ] Horário correto (`/system clock print`)
 - [ ] `ping 1.1.1.1` e `ping google.com` respondendo a partir do roteador

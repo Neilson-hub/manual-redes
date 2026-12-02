@@ -45,9 +45,11 @@ Depois, em qualquer aparelho da VLAN 10, abra `http://192.168.10.50:3000` no nav
 | 7 | Visitantes isolados entre si | Ping entre dois celulares no SSID `Visitantes` | Sem resposta | ☐ OK ☐ Falha | |
 | 8 | VLANs isoladas no nível 2 | Wireshark em um PC da VLAN 10 por 5 minutos, filtro `arp or dhcp` | Só aparecem endereços `192.168.10.x` | ☐ OK ☐ Falha | |
 | 9 | Gerência protegida | Winbox em `192.168.10.1` a partir da VLAN 10 | Não conecta | ☐ OK ☐ Falha | |
-| 10 | Gerência pela VLAN 99 | Winbox em `192.168.99.1` a partir da VLAN 99 | Conecta | ☐ OK ☐ Falha | |
+| 10 | Gerência só das estações `ADMIN` | Winbox em `192.168.99.1` a partir de `192.168.99.30` e, depois, de outro aparelho da VLAN 99 | Conecta só da `192.168.99.30` | ☐ OK ☐ Falha | |
 | 11 | Nada aberto para a internet | Varredura de portas no IP público, feita de fora (ex.: rede móvel) | Nenhuma porta aberta | ☐ OK ☐ Falha | |
 | 12 | Usuário `admin` desativado | `/user print` | `admin` com flag `X` | ☐ OK ☐ Falha | |
+| 12a | IPv6 protegido | Se a operadora entregar IPv6: varredura de portas no IPv6 do roteador, feita de fora. Sem IPv6: `/ipv6 firewall filter print stats` | Nenhuma porta aberta; regras `IN6` e `FWD6` presentes | ☐ OK ☐ Falha | |
+| 12b | Anti-spoofing | Em um PC da VLAN 10, configurar o IP `192.168.20.77` com máscara `255.255.0.0` (/16) e gateway `192.168.10.1` e tentar navegar | Sem internet; contador da regra `anti-spoofing VLAN 10` sobe | ☐ OK ☐ Falha | |
 
 ## Failover
 

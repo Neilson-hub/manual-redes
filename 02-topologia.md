@@ -46,7 +46,18 @@ flowchart TB
 | RB4011 | `192.168.99.1` |
 | Switch | `192.168.99.2` |
 | AP UniFi | `192.168.99.10` (reserva de DHCP) |
-| Controlador UniFi | `192.168.99.20` |
+| Controlador UniFi, syslog e monitoramento SNMP | `192.168.99.20` |
+| Estação do técnico (lista `ADMIN` do [firewall](06-firewall.md#61-estações-administrativas)) | `192.168.99.30` |
+
+## Outros endereços fixos usados no manual
+
+| Equipamento | Endereço | Onde aparece |
+|---|---|---|
+| Notebook na porta de manutenção | `192.168.88.10` (rede `192.168.88.0/24` da `ether9`) | [Capítulo 4](04-configuracao-basica.md#41-porta-de-manutenção) |
+| Servidor de teste de velocidade | `192.168.10.50` | [Capítulo 10](10-validacao.md) |
+| Impressora (exemplo) | `192.168.99.50` | [Capítulo 6](06-firewall.md#liberando-um-serviço-depois) |
+
+Todos ficam fora das faixas de DHCP.
 
 ## Links de internet
 

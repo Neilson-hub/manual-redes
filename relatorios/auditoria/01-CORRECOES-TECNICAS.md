@@ -145,3 +145,84 @@ Novo item 29 no capítulo 10: desativar a `ether9` ao fim da implantação, **co
 1. Avaliar esta entrega e encaminhar às auditorias independentes.
 2. Autorizar (ou não) o início da entrega 1-B (firewall IPv4 e IPv6).
 3. Decidir sobre o IPv6 (AUD-004), necessário para a entrega 1-B.
+
+---
+
+## Entrega 1-B — Firewall IPv4 e IPv6
+
+| Campo | Valor |
+|---|---|
+| Branch | `fase-1/1b-firewall` (local, sem push), criada a partir de `fase-1/1a-configuracao-inicial` |
+| Decisão do responsável | IPv6: **firewall IPv6 completo** (02/12/2026) |
+| Base técnica | MikroTik — *Building Advanced Firewall* (regras de referência IPv4 e IPv6), *Firewall*, *L3 Hardware Offloading*; RFC 4890; RFC 6890 |
+
+### 1. Achados tratados
+
+| ID | Severidade | Situação após a entrega |
+|---|---|---|
+| AUD-001 | Alto | Revalidado: a regra da VLAN 99 só libera destino `LAN`, agora também restrita à lista `ADMIN`; matriz conferida regra a regra |
+| AUD-004 | Alto | Corrigido em branch não publicada: firewall IPv6 (input e forward) e regras provisórias IPv6 no capítulo 4 |
+| AUD-006 | Médio | Mitigado: um aparelho no cabo do AP recebe IP da VLAN 99, mas não abre Winbox/SSH por IP (fora da lista `ADMIN`). **Resíduo:** Winbox por MAC continua possível na VLAN 99 (exige senha); VLAN de gestão com tag no AP fica para a entrega 1-F |
+| AUD-007 | Médio | Corrigido: input da gestão limitado a Winbox (8291) e SSH (22) das estações `ADMIN`; SNMP só do servidor `192.168.99.20` |
+| AUD-008 | Médio | Corrigido: anti-spoofing por VLAN no forward (IPv4); IPv6 pendente até existir endereçamento IPv6 nas VLANs |
+| AUD-017 | Baixo | Corrigido: `hw-offload=yes` removido, com explicação |
+| AUD-027 | Baixo | Corrigido: endereços fixos e de exemplo listados no capítulo 2 |
+
+### 2. Arquivos
+
+| Arquivo | Ação |
+|---|---|
+| `06-firewall.md` | Reescrito: firewall × NAT × roteamento, tabelas e cadeias, estados do connection tracking, lista `ADMIN`, input/forward IPv4, anti-spoofing, firewall IPv6, o que ficou de fora (raw, mangle, rp-filter), matriz de comunicação completa |
+| `04-configuracao-basica.md` | Regras provisórias `PROV:` também para IPv6 (seção 4.6) |
+| `02-topologia.md` | Estação `192.168.99.30`; papel do servidor `192.168.99.20`; tabela de outros endereços fixos |
+| `09-monitoramento.md` | Texto do SNMP alinhado à nova regra |
+| `10-validacao.md` | Teste 10 (gerência só `ADMIN`); novos testes 12a (IPv6) e 12b (anti-spoofing) |
+| Removidos | Nenhum |
+
+### 3. Alterações, antes e depois
+
+| Tema | Antes | Depois |
+|---|---|---|
+| Gerência (input) | `accept in-interface-list=MGMT` (todos os serviços, toda a VLAN 99) | Só TCP 8291 e 22, só da lista `ADMIN` (`192.168.88.0/24` e `192.168.99.30`) |
+| SNMP | Liberado pela regra ampla de MGMT | Só UDP 161 vindo de `192.168.99.20` |
+| Gestão → redes internas | Toda a VLAN 99 | Só estações `ADMIN` |
+| Anti-spoofing | Ausente | 3 regras de forward, uma por VLAN |
+| FastTrack | `hw-offload=yes` | Sem `hw-offload` (RB4011 fora da lista de suporte a L3HW) |
+| IPv6 | Nenhuma regra | Input: estabelecidas, inválidos, ICMPv6, traceroute UDP, DHCPv6-PD de `fe80::/10`, drop. Forward: estabelecidas, inválidos, `no_forward_ipv6`, ICMPv6 hop-limit 1, ICMPv6, VLANs 10/20 → WAN, drop |
+| Proteção provisória | Só IPv4 | IPv4 e IPv6 |
+| Matriz | Só entre redes IPv4 | Entre redes (IPv4), para o roteador (IPv4) e IPv6 |
+
+**Diferenças em relação ao exemplo oficial, com justificativa:**
+
+- IPsec (IKE, AH, ESP) e HIP não são aceitos: o manual não usa VPN (menor privilégio).
+- Tabela raw (bogons, TCP malformado) não usada: a lista oficial de não roteáveis inclui `100.64.0.0/10` e redes privadas, e derrubaria links de CGNAT ou com modem em modo roteador. Fica como melhoria opcional a testar.
+- A regra oficial "drop all from WAN not DSTNATed" não foi copiada: o manual não tem redirecionamento de portas, e a regra final de bloqueio já descarta tudo o que vem da WAN.
+- A gerência por IPv6 fica fechada até o capítulo de IPv6 (Fase 3).
+
+### 4. Testes realizados
+
+| Teste | Resultado |
+|---|---|
+| Blocos de código fechados | OK |
+| Âncoras novas e alteradas (`#61-estações-administrativas`, `#62-proteção-do-roteador-input-ipv4`, `#liberando-um-serviço-depois`, `#41-porta-de-manutenção`, `#47-links-de-internet`, `#46-proteção-provisória-antes-da-internet`) | OK pela API de Markdown do GitHub |
+| Matriz × regras (revisão linha a linha) | Cada célula ✅ tem regra de aceite correspondente; cada ❌ cai na regra final de bloqueio |
+| Endereços fixos fora das faixas de DHCP | OK (`.30`, `.50` e `.20` fora de `.100`–`.250`) |
+| Execução em equipamento | **Não realizada** |
+
+### 5. Limitações e riscos residuais
+
+- **Nada foi testado em um RB4011.** Em bancada, conferir em especial:
+  - acesso Winbox pela `ether9` e pela `192.168.99.30` depois do bloco de input;
+  - bloqueio a partir de outro aparelho da VLAN 99;
+  - teste 12b (anti-spoofing);
+  - presença de endereços *link-local* IPv6 nas interfaces WAN e bloqueio de serviços por IPv6.
+- O ICMP IPv4 ao roteador responde de qualquer origem, como no exemplo oficial (o kernel limita a taxa).
+- O ICMPv6 é encaminhado entre todas as redes, conforme o exemplo oficial e a RFC 4890.
+- Winbox por MAC continua possível em toda a lista `MGMT` (ver AUD-006).
+- O anti-spoofing IPv6 e a gerência por IPv6 dependem do capítulo de IPv6 (Fase 3).
+
+### 6. Pendências para o responsável
+
+1. Avaliar esta entrega e encaminhar às auditorias independentes.
+2. Confirmar o IP da estação administrativa (`192.168.99.30` é sugestão) e se o monitoramento fica no mesmo servidor do controlador (`192.168.99.20`).
+3. Autorizar (ou não) a entrega 1-C (failover).

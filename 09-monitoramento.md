@@ -45,7 +45,7 @@ set [find default=yes] name=monitor-rede addresses=192.168.99.0/24
 /snmp set enabled=yes contact="Suporte de TI" location="Rack principal"
 ```
 
-A comunidade só responde para a VLAN de gestão, e o firewall do [capítulo 6](06-firewall.md) já bloqueia o SNMP vindo de outras redes.
+A comunidade só responde para a VLAN de gestão, e o firewall do [capítulo 6](06-firewall.md#62-proteção-do-roteador-input-ipv4) só libera o SNMP para o servidor de monitoramento `192.168.99.20`. Se a ferramenta de monitoramento ficar em outro IP, ajuste a regra.
 
 ## 9.4 Ferramentas de diagnóstico do próprio RouterOS
 
