@@ -7,7 +7,7 @@ O firewall segue um princípio simples: **libera só o que é necessário e bloq
 
 A ordem das regras importa: o RouterOS lê de cima para baixo e para na primeira que combinar.
 
-> ⚠️ Aplique conectado na `ether9` com **Safe Mode**. Se errar uma regra de input, você perde o acesso, e o Safe Mode desfaz.
+> ⚠️ Aplique conectado na `ether9` com **Safe Mode** ([como usar](04-configuracao-basica.md#antes-de-começar-como-usar-o-safe-mode)), uma seção por bloco. Se errar uma regra de input e perder o acesso, o Safe Mode desfaz o bloco, o que pode levar alguns minutos. Antes de confirmar cada bloco com `Ctrl+X`, abra uma nova janela do Winbox para testar o acesso.
 
 ## 6.1 Proteção do roteador (input)
 
@@ -92,7 +92,8 @@ add chain=forward action=accept in-interface=vlan10-corp dst-address=192.168.99.
 - [ ] Da VLAN 10, o ping para um aparelho da VLAN 20 **falha** e a internet funciona (o ping para o próprio roteador responde em qualquer VLAN, porque a regra "IN: ping" libera)
 - [ ] Da VLAN 20, o Winbox em `192.168.20.1` **não** abre
 - [ ] Da VLAN 99, o Winbox abre normalmente
-- [ ] Export salvo: `/export file=06-firewall`
+- [ ] Safe Mode desligado ao final
+- [ ] Ponto de retorno salvo ([seção 4.9](04-configuracao-basica.md#49-backup-e-ponto-de-retorno)): `/export file=06-firewall` e `/system backup save name=06-firewall password="<SENHA_DO_BACKUP>"`
 
 ---
 

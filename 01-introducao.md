@@ -41,7 +41,7 @@ Técnicos e profissionais de TI que já sabem acessar um MikroTik pelo Winbox ou
 
 1. Leia o [capítulo 2](02-topologia.md) antes de tudo: ele define as portas, as VLANs e os IPs que todos os comandos usam.
 2. Siga os capítulos **na ordem**. Cada um parte do que o anterior deixou pronto.
-3. Configure pela **porta de manutenção** (`ether9`) e ative o **Safe Mode** no terminal (`Ctrl+X`) antes de mexer em bridge, VLAN ou firewall. Se a conexão cair, o RouterOS desfaz as últimas mudanças sozinho.
+3. Configure pela **porta de manutenção** (`ether9`) e use o **Safe Mode** em blocos curtos antes de mexer em acesso, bridge, VLAN ou firewall. Se a conexão cair, o RouterOS desfaz o bloco. Leia [como usar o Safe Mode](04-configuracao-basica.md#antes-de-começar-como-usar-o-safe-mode) antes: usado do jeito errado, ele também desfaz o que você queria manter.
 4. Termine com o [roteiro de validação](10-validacao.md) e guarde o resultado como relatório da implantação.
 
 > ⚠️ Os IPs de internet do manual são exemplos de documentação. Troque senhas, nomes e endereços pelos da sua rede antes de aplicar qualquer comando.

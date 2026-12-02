@@ -4,7 +4,7 @@ Neste capítulo o RB4011 passa a separar a rede em três VLANs ([tabela na topol
 
 No RouterOS 7, o jeito recomendado é **uma bridge com VLAN filtering**: as portas trunk entram na bridge, e as VLANs são interfaces criadas sobre ela.
 
-> ⚠️ Faça este capítulo conectado na `ether9` e com **Safe Mode** ligado. O VLAN filtering só é ativado no último passo, depois de tudo pronto.
+> ⚠️ Faça este capítulo conectado na `ether9`, usando o **Safe Mode** em blocos ([como usar](04-configuracao-basica.md#antes-de-começar-como-usar-o-safe-mode)): ligue no início de cada seção, teste e confirme com `Ctrl+X` no fim dela. O VLAN filtering só é ativado no último passo, depois de tudo pronto.
 
 ## 5.1 Bridge e portas trunk
 
@@ -98,7 +98,7 @@ Confira tudo antes deste passo. Ele é o que realmente passa a separar as redes.
 /interface bridge set bridge-lan vlan-filtering=yes
 ```
 
-Se você continua conectado pela `ether9`, saia do Safe Mode (`Ctrl+X`) para confirmar as mudanças.
+Ligue o Safe Mode antes deste comando. Depois, abra uma nova janela do Winbox em `192.168.88.1`: se entrar, confirme com `Ctrl+X`.
 
 ## Checklist do capítulo
 
@@ -106,7 +106,8 @@ Se você continua conectado pela `ether9`, saia do Safe Mode (`Ctrl+X`) para con
 - [ ] O AP recebe IP `192.168.99.x` (e depois a reserva `.10`)
 - [ ] O switch responde em `192.168.99.2`
 - [ ] `/interface bridge vlan print` mostra as portas corretas em cada VLAN
-- [ ] Export salvo: `/export file=05-vlan`
+- [ ] Safe Mode desligado ao final
+- [ ] Ponto de retorno salvo ([seção 4.9](04-configuracao-basica.md#49-backup-e-ponto-de-retorno)): `/export file=05-vlan` e `/system backup save name=05-vlan password="<SENHA_DO_BACKUP>"`
 
 ---
 

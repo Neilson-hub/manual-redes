@@ -43,12 +43,7 @@ A segurança física protege a infraestrutura contra acesso não autorizado, dan
 
 Porta ligada e sem uso é um convite para alguém plugar um equipamento estranho.
 
-**No roteador** (ver o [capítulo 2](02-topologia.md) para as portas livres):
-
-```routeros
-/interface ethernet
-set [find name~"^ether(4|5|6|7|8|10)$"] disabled=yes
-```
+**No roteador:** as portas livres do [capítulo 2](02-topologia.md) (`ether4` a `ether8` e `ether10`) são desativadas por comando na [seção 4.4](04-configuracao-basica.md#44-serviços-de-acesso-e-portas-sem-uso), assim que houver acesso ao roteador.
 
 **No switch:** desative as portas que não têm computador ligado ou coloque-as em uma VLAN sem rota (ex.: VLAN 999, "quarentena").
 

@@ -81,11 +81,12 @@ Faça cada medição **3 vezes** e anote a média.
 
 | # | Item | Feito |
 |---|---|---|
-| 24 | Export final salvo (`/export file=entrega`) e copiado para fora do roteador | ☐ |
+| 24 | Export e backup finais salvos (`/export file=entrega` e `/system backup save name=entrega password="<SENHA_DO_BACKUP>"`) e copiados para fora do roteador | ☐ |
 | 25 | Senhas registradas no cofre de senhas do cliente | ☐ |
 | 26 | Diagrama e tabela de endereçamento atualizados | ☐ |
 | 27 | Cabos e portas identificados | ☐ |
 | 28 | Cronograma de manutenção preventiva entregue ([capítulo 9](09-monitoramento.md#96-manutenção-preventiva)) | ☐ |
+| 29 | Porta de manutenção desativada, **conectado pela VLAN 99** (`/interface ethernet set ether9 disabled=yes`). Para reativar, entre pela VLAN 99 e use `disabled=no` | ☐ |
 
 ---
 
