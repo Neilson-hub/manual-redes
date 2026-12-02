@@ -37,7 +37,7 @@ add chain=forward action=accept connection-state=established,related,untracked c
 add chain=forward action=drop connection-state=invalid comment="FWD: descarta pacotes invalidos"
 add chain=forward action=accept in-interface=vlan10-corp out-interface-list=WAN comment="FWD: corporativa para a internet"
 add chain=forward action=accept in-interface=vlan20-visitantes out-interface-list=WAN comment="FWD: visitantes para a internet"
-add chain=forward action=accept in-interface=vlan99-gestao comment="FWD: gestao alcanca todas as redes"
+add chain=forward action=accept in-interface=vlan99-gestao out-interface-list=LAN comment="FWD: gestao alcanca as redes internas"
 add chain=forward action=drop comment="FWD: bloqueia todo o resto, inclusive entre VLANs"
 ```
 
@@ -51,11 +51,25 @@ O resultado:
 | **Internet** | – | ❌ | ❌ | ❌ |
 
 \* Entre visitantes, quem bloqueia é o isolamento de clientes do AP ([capítulo 7](07-wifi.md)).
-\*\* A gestão não precisa navegar. Se o controlador UniFi precisar de internet para atualizações, adicione uma regra `in-interface=vlan99-gestao out-interface-list=WAN` antes da última.
+\*\* A gestão não precisa navegar: a regra da VLAN 99 só libera o destino `LAN`, e o tráfego para a internet cai na regra final de bloqueio. Se o controlador UniFi precisar de internet para atualizações, libere só ele, antes da regra final:
+
+```routeros
+/ip firewall filter
+add chain=forward action=accept src-address=192.168.99.20 out-interface-list=WAN \
+    comment="FWD: controlador UniFi para a internet" place-before=[find comment="FWD: bloqueia todo o resto, inclusive entre VLANs"]
+```
 
 > O **FastTrack** deixa a navegação mais leve para o processador, mas o tráfego acelerado não passa por filas (*queues*). Se for limitar banda por VLAN, desative a primeira regra.
 
-## 6.3 Conferir as regras
+## 6.3 Remover as regras provisórias
+
+As regras definitivas já cobrem tudo o que as regras provisórias do [capítulo 4](04-configuracao-basica.md#46-proteção-provisória-antes-da-internet) faziam. Agora elas podem sair:
+
+```routeros
+/ip firewall filter remove [find comment~"^PROV:"]
+```
+
+## 6.4 Conferir as regras
 
 ```routeros
 /ip firewall filter print stats
