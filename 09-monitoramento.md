@@ -1,4 +1,4 @@
-# 9. Monitoramento e backup
+# 9. Monitoramento, backup e manutenção
 
 Uma rede entregue precisa avisar quando algo dá errado e ter como ser restaurada.
 
@@ -71,12 +71,35 @@ Cada execução substitui o arquivo `backup-semanal.rsc`, que fica no roteador (
 
 > O `/export` do RouterOS 7 omite senhas por padrão. Guarde as senhas no cofre de senhas da empresa, não no arquivo.
 
+## 9.6 Manutenção preventiva
+
+Grande parte das paradas vem de falhas que dão sinal antes: disco cheio de log, nobreak com bateria fraca, cabo oxidado, firmware com falha conhecida. Um cronograma simples evita a maioria delas.
+
+| Frequência | Item | Como verificar |
+|---|---|---|
+| **Semanal** | Alertas e logs | `/log print where topics~"warning\|error\|critical"` |
+| | Os dois links funcionando | `/ip route print where dst-address=0.0.0.0/0` (rota `Link2` disponível em espera) |
+| | Backup gerado | Arquivo `backup-semanal.rsc` com data recente em **Files** |
+| **Mensal** | Uso de CPU, memória e temperatura do RB4011 | `/system resource print` e `/system health print` |
+| | Atualizações do RouterOS e do UniFi | `/system package update check-for-updates` e o painel do UniFi Network |
+| | Erros nas portas | `/interface ethernet print stats` (colunas de erro de recepção e de FCS devem ficar em zero) |
+| | Cópia do backup para fora do roteador | Arquivo salvo no servidor ou na nuvem da empresa |
+| | Medição de desempenho | Repetir os testes 16 a 18 do [roteiro de validação](10-validacao.md) e comparar com a entrega |
+| **Semestral** | Nobreak | Teste de autonomia (desligar a energia) e data da bateria |
+| | Rack e limpeza | Poeira, ventilação, cabos soltos e identificação |
+| | Revisão do firewall e dos usuários | Remover regras e usuários que não são mais usados |
+| | Varredura de portas no IP público | Repetir o teste 11 do roteiro de validação |
+| | Canais do Wi-Fi | Nova varredura: os vizinhos mudam e o canal escolhido pode ter ficado congestionado |
+
+Registre cada manutenção (data, o que foi feito, quem fez). Esse histórico mostra a evolução da rede e ajuda a justificar trocas de equipamento.
+
 ## Checklist do capítulo
 
 - [ ] Netwatch registra no log quando um link cai (teste junto com o failover)
 - [ ] SNMP respondendo só para a VLAN 99
 - [ ] Agendamento de backup criado e primeiro arquivo gerado
 - [ ] Cópia do backup guardada fora do roteador
+- [ ] Cronograma de manutenção preventiva combinado com o responsável pela rede
 
 ---
 

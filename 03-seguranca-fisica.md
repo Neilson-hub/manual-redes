@@ -2,12 +2,29 @@
 
 A melhor configuração do mundo não resiste a alguém que desliga o cabo ou aperta o botão de reset. Este capítulo cobre o que precisa estar pronto **antes** de ligar o roteador.
 
+## Por que começar pelo físico
+
+A segurança física protege a infraestrutura contra acesso não autorizado, danos e perdas. Sem ela, quem chega ao equipamento pode desligar a rede, copiar ou alterar a configuração, ou ligar um aparelho estranho. Incêndio, água e surtos elétricos também derrubam a rede, por melhor que seja a configuração.
+
 ## Rack e local
 
 - Rack fechado, com chave, em sala com acesso restrito.
 - Local ventilado e longe de umidade, infiltração e calor direto.
 - Organização de cima para baixo: patch panel, organizador, switch, organizador, roteador, nobreak (o mais pesado fica embaixo).
 - Uma régua de tomadas exclusiva do rack, ligada ao nobreak.
+
+## Controle de acesso e monitoramento
+
+- **Chave do rack e da sala** com um responsável definido. Anote quem tem cópia.
+- **Registro de visitantes**: técnicos de operadora e prestadores entram acompanhados, e o acesso é anotado (data, nome, empresa, motivo).
+- **Câmera (CFTV)** cobrindo a porta da sala e a frente do rack, com gravação guardada por pelo menos 30 dias.
+- Em salas compartilhadas, prefira rack de parede com porta e laterais trancadas.
+
+## Proteção contra incêndio e água
+
+- **Detector de fumaça** na sala do rack.
+- **Extintor de CO₂** (classe BC) próximo à sala: água e pó químico danificam os equipamentos.
+- Rack longe de janelas, tubulações de água e do chão de áreas que alagam. Em locais de risco, eleve o rack.
 
 ## Energia
 
@@ -42,6 +59,9 @@ Quem tem acesso físico ao RB4011 pode zerar a configuração pelo botão de res
 ## Checklist do capítulo
 
 - [ ] Rack fechado e com chave
+- [ ] Responsável pela chave definido e registro de visitantes criado
+- [ ] Câmera cobrindo a sala do rack
+- [ ] Detector de fumaça e extintor de CO₂ instalados
 - [ ] Nobreak testado (desligar a energia e ver os equipamentos seguirem ligados)
 - [ ] Aterramento e DPS instalados
 - [ ] Cabos certificados ou testados e identificados

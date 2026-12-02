@@ -19,7 +19,16 @@
 - [Central de ajuda da Ubiquiti (UniFi)](https://help.ui.com/): adoção de APs, redes e SSIDs no UniFi Network.
 - [NTP.br](https://ntp.br/): servidores de hora oficiais do Brasil usados no capítulo 4.
 - [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737): faixas de IP reservadas para documentação, usadas nos exemplos de links de internet.
+- [OpenSpeedTest](https://openspeedtest.com/): servidor de teste de velocidade para a rede interna, usado no capítulo 10.
+- [Wireshark](https://www.wireshark.org/): captura e análise de tráfego, usada no capítulo 10.
+
+## Bibliografia
+
+Obras usadas no TCC que deu origem a este manual:
+
+- TANENBAUM, Andrew S.; WETHERALL, David. **Redes de computadores**. 5. ed. São Paulo: Pearson, 2011.
+- TORRES, Gabriel. **Redes de computadores**. São Paulo: Saraiva, 2018.
 
 ---
 
-[⬅️ Validação](10-validacao.md) · [Sumário](README.md)
+[⬅️ Validação](10-validacao.md) · [Sumário](README.md) · [Equipamentos e custos ➡️](12-equipamentos-e-custos.md)

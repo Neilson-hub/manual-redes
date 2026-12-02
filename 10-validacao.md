@@ -4,6 +4,29 @@ Antes de entregar a rede, execute cada teste abaixo e anote o resultado. A tabel
 
 **Local:** ____________________  **Data:** ___/___/______  **Técnico:** ____________________
 
+## Ferramentas
+
+| Ferramenta | Para quê |
+|---|---|
+| **OpenSpeedTest** | Medir velocidade, latência, **jitter** e perda de pacotes **dentro da rede**, sem depender da internet |
+| **Wireshark** | Capturar o tráfego e comprovar que as VLANs estão realmente isoladas |
+| Teste de velocidade da internet (ex.: o da operadora) | Comparar com a velocidade contratada |
+| `ping`, `nslookup`, Winbox | Conectividade, DNS e acesso à gerência |
+
+### Servidor OpenSpeedTest na rede
+
+Medir só pela internet mistura o desempenho da rede com o da operadora. Com um servidor de teste dentro da rede, você mede **só a sua infraestrutura** (cabos, switch e Wi-Fi).
+
+Em um computador cabeado da VLAN 10 com Docker (Linux, ou Windows com Docker Desktop), com IP fixo, por exemplo `192.168.10.50`:
+
+```bash
+docker run --restart=unless-stopped --name openspeedtest -d -p 3000:3000 -p 3001:3001 openspeedtest/latest
+```
+
+Depois, em qualquer aparelho da VLAN 10, abra `http://192.168.10.50:3000` no navegador.
+
+> Os visitantes (VLAN 20) não alcançam o servidor, porque o firewall bloqueia. Isso é esperado. Teste o Wi-Fi pelo SSID `Empresa`.
+
 ## Conectividade
 
 | # | Teste | Como fazer | Esperado | Resultado | Observação |
@@ -20,36 +43,49 @@ Antes de entregar a rede, execute cada teste abaixo e anote o resultado. A tabel
 |---|---|---|---|---|---|
 | 6 | Visitante não alcança a equipe | Do Wi-Fi de visitantes, ping para um PC da VLAN 10 | Sem resposta | ☐ OK ☐ Falha | |
 | 7 | Visitantes isolados entre si | Ping entre dois celulares no SSID `Visitantes` | Sem resposta | ☐ OK ☐ Falha | |
-| 8 | Gerência protegida | Winbox em `192.168.10.1` a partir da VLAN 10 | Não conecta | ☐ OK ☐ Falha | |
-| 9 | Gerência pela VLAN 99 | Winbox em `192.168.99.1` a partir da VLAN 99 | Conecta | ☐ OK ☐ Falha | |
-| 10 | Nada aberto para a internet | Varredura de portas no IP público, feita de fora (ex.: rede móvel) | Nenhuma porta aberta | ☐ OK ☐ Falha | |
-| 11 | Usuário `admin` desativado | `/user print` | `admin` com flag `X` | ☐ OK ☐ Falha | |
+| 8 | VLANs isoladas no nível 2 | Wireshark em um PC da VLAN 10 por 5 minutos, filtro `arp or dhcp` | Só aparecem endereços `192.168.10.x` | ☐ OK ☐ Falha | |
+| 9 | Gerência protegida | Winbox em `192.168.10.1` a partir da VLAN 10 | Não conecta | ☐ OK ☐ Falha | |
+| 10 | Gerência pela VLAN 99 | Winbox em `192.168.99.1` a partir da VLAN 99 | Conecta | ☐ OK ☐ Falha | |
+| 11 | Nada aberto para a internet | Varredura de portas no IP público, feita de fora (ex.: rede móvel) | Nenhuma porta aberta | ☐ OK ☐ Falha | |
+| 12 | Usuário `admin` desativado | `/user print` | `admin` com flag `X` | ☐ OK ☐ Falha | |
 
 ## Failover
 
 | # | Teste | Como fazer | Esperado | Resultado | Observação |
 |---|---|---|---|---|---|
-| 12 | Queda do Link1 | Desconectar o modem 1 da operadora com `ping -t 1.1.1.1` rodando | Volta a responder em até ~30 s | ☐ OK ☐ Falha | Tempo: ___ s |
-| 13 | Retorno do Link1 | Reconectar o modem 1 | Rota `Link1` ativa de novo | ☐ OK ☐ Falha | Tempo: ___ s |
-| 14 | Alerta registrado | `/log print where message~"Link1"` | Mensagens de queda e retorno | ☐ OK ☐ Falha | |
+| 13 | Queda do Link1 | Desconectar o modem 1 da operadora com `ping -t 1.1.1.1` rodando | Volta a responder em até ~30 s | ☐ OK ☐ Falha | Tempo: ___ s |
+| 14 | Retorno do Link1 | Reconectar o modem 1 | Rota `Link1` ativa de novo | ☐ OK ☐ Falha | Tempo: ___ s |
+| 15 | Alerta registrado | `/log print where message~"Link1"` | Mensagens de queda e retorno | ☐ OK ☐ Falha | |
 
-## Desempenho
+## Desempenho da rede interna (OpenSpeedTest)
+
+Faça cada medição **3 vezes** e anote a média.
+
+| # | Ponto de teste | Download | Upload | Latência | Jitter | Perda | Referência |
+|---|---|---|---|---|---|---|---|
+| 16 | PC cabeado no mesmo switch | ___ Mbit/s | ___ Mbit/s | ___ ms | ___ ms | ___ % | Próximo de 940 Mbit/s em porta gigabit, latência < 1 ms |
+| 17 | Wi-Fi 5 GHz a 3 m do AP | ___ Mbit/s | ___ Mbit/s | ___ ms | ___ ms | ___ % | Registrar como base de comparação |
+| 18 | Wi-Fi no ponto mais distante | ___ Mbit/s | ___ Mbit/s | ___ ms | ___ ms | ___ % | Jitter < 30 ms e perda < 1% |
+| 19 | Wi-Fi com vários aparelhos usando ao mesmo tempo | ___ Mbit/s | ___ Mbit/s | ___ ms | ___ ms | ___ % | Comparar com o teste 17 |
+
+## Desempenho da internet
 
 | # | Teste | Como fazer | Esperado | Resultado | Observação |
 |---|---|---|---|---|---|
-| 15 | Velocidade cabeada | Teste de velocidade em um PC no switch | Próximo do contratado no Link1 | ☐ OK ☐ Falha | ___ / ___ Mbit/s |
-| 16 | Velocidade no Wi-Fi | Teste a 3 m do AP, em 5 GHz | Registrar | ☐ OK ☐ Falha | ___ / ___ Mbit/s |
-| 17 | Sinal no ponto mais distante | WiFiman ou similar | Melhor que −67 dBm | ☐ OK ☐ Falha | ___ dBm |
-| 18 | Latência e perda | `ping -n 100 1.1.1.1` | Perda 0%, latência estável | ☐ OK ☐ Falha | Média: ___ ms |
+| 20 | Velocidade do Link1 | Teste de velocidade da internet em um PC cabeado | Próximo do contratado | ☐ OK ☐ Falha | ___ / ___ Mbit/s |
+| 21 | Velocidade do Link2 | Repetir com o Link1 desligado | Próximo do contratado | ☐ OK ☐ Falha | ___ / ___ Mbit/s |
+| 22 | Latência e perda até a internet | `ping -n 100 1.1.1.1` | Perda 0%, latência estável | ☐ OK ☐ Falha | Média: ___ ms |
+| 23 | Sinal no ponto mais distante | WiFiman ou similar | Melhor que −67 dBm | ☐ OK ☐ Falha | ___ dBm |
 
 ## Entrega
 
 | # | Item | Feito |
 |---|---|---|
-| 19 | Export final salvo (`/export file=entrega`) e copiado para fora do roteador | ☐ |
-| 20 | Senhas registradas no cofre de senhas do cliente | ☐ |
-| 21 | Diagrama e tabela de endereçamento atualizados | ☐ |
-| 22 | Cabos e portas identificados | ☐ |
+| 24 | Export final salvo (`/export file=entrega`) e copiado para fora do roteador | ☐ |
+| 25 | Senhas registradas no cofre de senhas do cliente | ☐ |
+| 26 | Diagrama e tabela de endereçamento atualizados | ☐ |
+| 27 | Cabos e portas identificados | ☐ |
+| 28 | Cronograma de manutenção preventiva entregue ([capítulo 9](09-monitoramento.md#96-manutenção-preventiva)) | ☐ |
 
 ---
 

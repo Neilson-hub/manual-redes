@@ -10,6 +10,18 @@ A rede atende até **48 computadores cabeados** e **20 dispositivos Wi-Fi**, com
 - gerência dos equipamentos isolada em uma VLAN própria;
 - monitoramento, backup e um roteiro de testes para entregar a rede validada.
 
+## Por que este manual existe
+
+Rede estável e segura costuma ser associada a equipamento caro. Este manual nasceu do meu TCC em Sistemas de Informação (UNEMAT, 2024), que parte da pergunta: **como montar uma rede de alto desempenho com baixo custo?**
+
+A resposta proposta combina três coisas:
+
+1. **Equipamentos de custo acessível** (MikroTik e UniFi) com recursos de nível corporativo: VLAN, firewall stateful, failover e gerência centralizada do Wi-Fi.
+2. **Segmentação e segurança bem configuradas**, que valem mais que hardware caro mal configurado.
+3. **Medição e manutenção**: o desempenho é comprovado com testes (velocidade, latência, jitter e perda de pacotes) e mantido com manutenção preventiva.
+
+Os custos de referência estão no [capítulo 12](12-equipamentos-e-custos.md).
+
 ## Para quem é
 
 Técnicos e profissionais de TI que já sabem acessar um MikroTik pelo Winbox ou pelo terminal e querem um roteiro completo e coerente, do rack ao teste final.
