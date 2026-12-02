@@ -1,0 +1,25 @@
+# 11. Referências
+
+## Documentação oficial MikroTik (RouterOS 7)
+
+| Assunto | Capítulo | Link |
+|---|---|---|
+| Visão geral do RouterOS | Todos | [RouterOS](https://help.mikrotik.com/docs/spaces/ROS/overview) |
+| Proteger o roteador | 4 | [Securing your router](https://help.mikrotik.com/docs/spaces/ROS/pages/328353/Securing+your+router) |
+| Configurações da placa e botão de reset | 3 | [RouterBOARD](https://help.mikrotik.com/docs/spaces/ROS/pages/40992878/RouterBOARD) |
+| Bridge e VLAN filtering | 5 | [Bridging and Switching](https://help.mikrotik.com/docs/spaces/ROS/pages/328068/Bridging+and+Switching) |
+| Tabela de VLANs da bridge | 5 | [Bridge VLAN Table](https://help.mikrotik.com/docs/spaces/ROS/pages/28606465/Bridge+VLAN+Table) |
+| Firewall | 6 | [Firewall](https://help.mikrotik.com/docs/spaces/ROS/pages/250708066/Firewall) |
+| Rotas, distância e roteamento recursivo | 8 | [IP Routing](https://help.mikrotik.com/docs/spaces/ROS/pages/328084/IP+Routing) |
+| Failover entre links | 8 | [Failover (WAN Backup)](https://help.mikrotik.com/docs/spaces/ROS/pages/26476608) |
+| Netwatch | 9 | [Netwatch](https://help.mikrotik.com/docs/spaces/ROS/pages/8323208/Netwatch) |
+
+## Outras fontes
+
+- [Central de ajuda da Ubiquiti (UniFi)](https://help.ui.com/): adoção de APs, redes e SSIDs no UniFi Network.
+- [NTP.br](https://ntp.br/): servidores de hora oficiais do Brasil usados no capítulo 4.
+- [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737): faixas de IP reservadas para documentação, usadas nos exemplos de links de internet.
+
+---
+
+[⬅️ Validação](10-validacao.md) · [Sumário](README.md)

@@ -1,31 +1,39 @@
-# 📘 Manual Mikrotik - Rede LAN com Alto Desempenho e Baixo Custo
+# 1. Introdução
 
-Este manual mostra, passo a passo, como configurar uma rede local (LAN) com equipamentos Mikrotik.  
-A rede foi projetada para até **48 computadores via cabo** e **20 dispositivos Wi-Fi**, oferecendo bom desempenho, segurança e economia.
+Este manual mostra, passo a passo, como implantar a rede local de uma pequena empresa com um roteador **MikroTik RB4011**, um **switch gerenciável** e um **Access Point UniFi Wi-Fi 6**.
 
-Aqui você encontra instruções práticas e comandos prontos para configurar:
+A rede atende até **48 computadores cabeados** e **20 dispositivos Wi-Fi**, com:
 
-- Servidor DHCP
-- VLANs
-- Firewall
-- Wi-Fi
-- Failover (backup de link)
+- rede da equipe separada da rede de visitantes (VLANs);
+- firewall que bloqueia acessos indevidos vindos da internet e entre as redes;
+- duas operadoras de internet com troca automática quando uma cai (failover);
+- gerência dos equipamentos isolada em uma VLAN própria;
+- monitoramento, backup e um roteiro de testes para entregar a rede validada.
+
+## Para quem é
+
+Técnicos e profissionais de TI que já sabem acessar um MikroTik pelo Winbox ou pelo terminal e querem um roteiro completo e coerente, do rack ao teste final.
+
+## Requisitos
+
+| Item | Especificação usada no manual |
+|---|---|
+| Roteador | MikroTik RB4011 (qualquer modelo com RouterOS v7 serve, ajustando as portas) |
+| Sistema | **RouterOS 7.x**, canal *stable* (vários comandos não existem no v6) |
+| Switch | Gerenciável, com suporte a VLAN 802.1Q, 48 portas e uplink SFP+ |
+| Wi-Fi | Access Point UniFi Wi-Fi 6 e um controlador UniFi Network (software, Cloud Key ou console) |
+| Internet | Dois links de operadoras diferentes, com o modem em modo bridge ou com IP fixo |
+| Energia | Nobreak para o rack |
+
+## Como usar este manual
+
+1. Leia o [capítulo 2](02-topologia.md) antes de tudo: ele define as portas, as VLANs e os IPs que todos os comandos usam.
+2. Siga os capítulos **na ordem**. Cada um parte do que o anterior deixou pronto.
+3. Configure pela **porta de manutenção** (`ether9`) e ative o **Safe Mode** no terminal (`Ctrl+X`) antes de mexer em bridge, VLAN ou firewall. Se a conexão cair, o RouterOS desfaz as últimas mudanças sozinho.
+4. Termine com o [roteiro de validação](10-validacao.md) e guarde o resultado como relatório da implantação.
+
+> ⚠️ Os IPs de internet do manual são exemplos de documentação. Troque senhas, nomes e endereços pelos da sua rede antes de aplicar qualquer comando.
 
 ---
 
-## Sumário
-
-- [Introdução](01-introducao.md)
-- [Topologia da Rede](02-topologia.md)
-- [Configuração Básica do Mikrotik](03-configuracao-basica.md)
-- [Segurança Física](04-seguranca-fisica.md)
-- [Regras de Firewall e Segurança](05-firewall.md)
-- [Configuração de VLANs](06-vlan.md)
-- [Configuração Wi-Fi](07-wifi.md)
-- [Configuração de failover](08-failover.md)
-- [Monitoramento e Avaliação](09-monitoramento.md)
-- [Referências Técnicas](10-referencias.md)
-
-
-
-
+[Sumário](README.md) · [Topologia ➡️](02-topologia.md)
