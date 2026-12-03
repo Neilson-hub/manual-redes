@@ -226,3 +226,85 @@ Novo item 29 no capítulo 10: desativar a `ether9` ao fim da implantação, **co
 1. Avaliar esta entrega e encaminhar às auditorias independentes.
 2. Confirmar o IP da estação administrativa (`192.168.99.30` é sugestão) e se o monitoramento fica no mesmo servidor do controlador (`192.168.99.20`).
 3. Autorizar (ou não) a entrega 1-C (failover).
+
+---
+
+## Entrega 1-C — Failover
+
+| Campo | Valor |
+|---|---|
+| Branch | `fase-1/1c-failover` (local, sem push), criada a partir de `fase-1/1b-firewall` |
+| Data | 2026-12-03 |
+| Base técnica | MikroTik — *Failover (WAN Backup)*, *IP Routing*, *NAT* (masquerade), *DHCP* (script do cliente); script por VRF da versão original (`4a396d7:08-failover.md`) |
+
+### 1. Achados tratados
+
+| ID | Severidade | Situação após a entrega |
+|---|---|---|
+| AUD-009 | Médio | Corrigido em branch não publicada: dois destinos por link; método avançado; cenários estático, DHCP e PPPoE |
+| AUD-010 | Médio | Corrigido: comportamento das conexões descrito conforme a documentação de NAT (seção 8.4) |
+| AUD-023 | Baixo | Corrigido: testes separados de falha física, falha da operadora, destino fora do ar e recuperação |
+
+### 2. Arquivos
+
+| Arquivo | Ação |
+|---|---|
+| `08-failover.md` | Reescrito: comparação dos métodos; destinos de monitoramento; sondas presas ao link; método básico com dois destinos; método avançado (script e agendamento); origem e correções do script original; conexões abertas; cenários; testes |
+| `06-firewall.md` | Descrição da cadeia output inclui as regras de sondas do failover |
+| `10-validacao.md` | Testes 13, 13a, 13b, 14 e 15 refeitos |
+| Removidos | Nenhum |
+
+### 3. Alterações, antes e depois
+
+| Tema | Antes | Depois |
+|---|---|---|
+| Destinos por link | 1 (`9.9.9.9` e `208.67.222.222`) | 2 por link, de empresas diferentes (Quad9 e OpenDNS cruzados) |
+| Sondas escapando pelo outro link | Não tratado | Listas `MONITOR-LINK1/2` e duas regras de output que descartam a sonda fora da sua interface |
+| Método avançado | Inexistente (script VRF removido na revisão de 2026-12-02) | Script com `limiteFalhas` 3, `limiteSucessos` 3, `esperaMinima` 60 s; nunca desativa o último link; logs `FAILOVER:` |
+| Conexões na troca | "caem e se refazem" | Descrição por tipo de falha; ver seção 8.4 |
+| DHCP | Uma linha de dica incompatível com o método recursivo | Cliente DHCP com `add-default-route=no` e script que atualiza o gateway das rotas (modelo da documentação oficial) |
+| PPPoE | Não tratado | Interface PPPoE como gateway e inclusão na lista `WAN` |
+| Testes | 1 teste de queda ambíguo | 4 tipos de falha separados, com tempo de failover e failback |
+
+### 4. Correções no script original (exigência do item 1.3)
+
+Registradas na seção 8.3 do capítulo, tabela "Origem do script": escape de variáveis, teste por VRF sem interfaces, decisão sem contadores, risco de desativar todos os links, ausência de anti-oscilação, variáveis globais e permissões amplas, destino coincidindo com o DNS, interface `ether3` incoerente com a topologia.
+
+**Decisão de projeto:** a VRF foi substituída por rotas `/32` com regras de output. A documentação consultada não traz um exemplo de ping por VRF sem interfaces, e a resolução do gateway nessa VRF é improvável. Se o responsável preferir manter VRF ou tabelas dedicadas, isso exige teste em bancada antes de documentar.
+
+### 5. Testes realizados
+
+| Teste | Resultado |
+|---|---|
+| Blocos de código fechados | OK |
+| Âncoras usadas (`#sondas-presas-ao-link`, `#92-logs`, `#failover`, `#links-de-internet`, `#47-links-de-internet`) | OK pela API de Markdown do GitHub |
+| Coerência com o capítulo 9 (Netwatch em `9.9.9.9` e `208.67.222.222`) | OK: continuam sendo os destinos A de cada link |
+| Execução do script e medição de tempos | **Não realizada** |
+
+### 6. Limitações e riscos residuais
+
+- **Script não executado.** Pontos de sintaxe a confirmar em bancada:
+  - `:foreach chave,valor`;
+  - `:set ($array->$chave)`;
+  - retorno numérico de `[/ping ... count=1]`;
+  - `find where ... or ...` no script do DHCP;
+  - subtração de `uptime`.
+- Os tempos de failover e failback são estimados a partir dos parâmetros. Os **tempos reais** ainda precisam ser medidos (exigência do item 1.3).
+- PPPoE: a rota *blackhole* indicada pela documentação de NAT, contra vazamento de endereços internos, ainda não foi especificada.
+- O Netwatch do capítulo 9 continua com um destino por link. Revisão na entrega 1-D.
+- Nenhuma limpeza de conexões na troca de link. Remover entradas do connection tracking no meio de uma sessão pode derrubar a própria sessão de gerência; fica para avaliação em bancada.
+
+### 7. Procedimento de reprodução em bancada
+
+1. RB4011 com o capítulo 4 aplicado e dois uplinks simulados: dois roteadores ou modems com internet, ou um roteador de laboratório com duas VLANs de saída.
+2. Aplicar o método básico e executar os testes 13 a 15 do capítulo 10, três vezes cada, anotando os tempos.
+3. Trocar para o método avançado: remover as rotas do básico, aplicar a seção 8.3 e repetir os testes.
+4. Para o avançado, testar também a oscilação: derrubar e religar o Link1 a cada 20 s por 3 minutos e conferir que a rede não troca de link a cada evento.
+5. Repetir com o Link2 por DHCP (servidor DHCP no roteador de laboratório) e, se houver, com PPPoE.
+
+### 8. Pendências para o responsável
+
+1. Avaliar esta entrega e encaminhar às auditorias independentes.
+2. Confirmar se aceita a substituição da VRF por rotas `/32` com regras de output.
+3. Informar se algum link real é PPPoE ou DHCP, para priorizar esse cenário na bancada.
+4. Autorizar (ou não) a entrega 1-D (monitoramento e SNMPv3).

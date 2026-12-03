@@ -35,7 +35,7 @@ Na tabela filter há três cadeias:
 
 - **input**: pacotes destinados ao próprio roteador (Winbox, SSH, DNS, DHCP, SNMP);
 - **forward**: pacotes que atravessam o roteador (internet, de uma VLAN para outra);
-- **output**: pacotes que o próprio roteador gera (NTP, syslog, Netwatch, atualizações). Não é filtrada neste manual: o roteador é confiável e as respostas a ele entram pela regra de conexões estabelecidas.
+- **output**: pacotes que o próprio roteador gera (NTP, syslog, Netwatch, atualizações). Neste manual ela só tem as duas regras do [failover](08-failover.md#sondas-presas-ao-link), que prendem cada sonda de monitoramento ao seu link. O resto é liberado: o roteador é confiável e as respostas a ele entram pela regra de conexões estabelecidas.
 
 O RouterOS lê as regras **de cima para baixo** e para na primeira que combinar. Por isso a ordem importa.
 

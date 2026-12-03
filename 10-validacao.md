@@ -55,9 +55,11 @@ Depois, em qualquer aparelho da VLAN 10, abra `http://192.168.10.50:3000` no nav
 
 | # | Teste | Como fazer | Esperado | Resultado | Observação |
 |---|---|---|---|---|---|
-| 13 | Queda do Link1 | Desconectar o modem 1 da operadora com `ping -t 1.1.1.1` rodando | Volta a responder em até ~30 s | ☐ OK ☐ Falha | Tempo: ___ s |
-| 14 | Retorno do Link1 | Reconectar o modem 1 | Rota `Link1` ativa de novo | ☐ OK ☐ Falha | Tempo: ___ s |
-| 15 | Alerta registrado | `/log print where message~"Link1"` | Mensagens de queda e retorno | ☐ OK ☐ Falha | |
+| 13 | Falha física do Link1 | Com `ping -t 1.1.1.1` rodando, desligar o cabo da `ether1` | Volta a responder pelo Link2 | ☐ OK ☐ Falha | Tempo de failover: ___ s |
+| 13a | Falha da operadora no Link1 | Religar a `ether1`, esperar o retorno e então desligar o cabo que liga o modem 1 à operadora | Volta a responder pelo Link2 | ☐ OK ☐ Falha | Tempo de failover: ___ s |
+| 13b | Um destino de monitoramento fora do ar | Regra temporária no roteador: `/ip firewall filter add chain=output action=drop dst-address=9.9.9.9 comment=TESTE` | **Nenhuma** troca de link; depois remover a regra `TESTE` | ☐ OK ☐ Falha | |
+| 14 | Retorno do Link1 | Desfazer a falha dos testes 13 e 13a | Rota `Link1` ativa de novo | ☐ OK ☐ Falha | Tempo de failback: ___ s |
+| 15 | Alerta registrado | `/log print where message~"Link1\|FAILOVER"` | Mensagens de queda e retorno | ☐ OK ☐ Falha | |
 
 ## Desempenho da rede interna (OpenSpeedTest)
 
