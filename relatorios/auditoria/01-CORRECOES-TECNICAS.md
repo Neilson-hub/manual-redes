@@ -379,3 +379,74 @@ Registradas na seção 8.3 do capítulo, tabela "Origem do script": escape de va
 2. Informar qual ferramenta de monitoramento será usada, para documentar o cadastro passo a passo depois do teste.
 3. Informar se a empresa tem conta SMTP para o roteador.
 4. Autorizar (ou não) a entrega 1-E (VLANs, bridge e offload no RB4011).
+
+---
+
+## Entrega 1-E — VLANs, bridge e hardware offload
+
+| Campo | Valor |
+|---|---|
+| Branch | `fase-1/1e-vlan-offload` (local, sem push), criada a partir de `fase-1/1d-monitoramento` |
+| Data | 2026-12-03 |
+| Base técnica | MikroTik — *Bridging and Switching* (tabela de *Bridge Hardware Offloading*, propriedades de porta e de bridge), *L3 Hardware Offloading* (lista de dispositivos suportados); páginas oficiais dos produtos RB3011UiAS-RM, RB4011iGS+RM, RB5009UG+S+IN, CRS326-24G-2S+RM e CRS317-1G-16S+RM |
+
+### 1. Achados tratados
+
+| ID | Severidade | Situação após a entrega |
+|---|---|---|
+| AUD-012 | Médio | Corrigido em branch não publicada: bridge com `frame-types=admit-only-vlan-tagged`, `ingress-filtering=yes` e `protocol-mode=rstp` explícitos; explicação de switching em hardware × CPU no RB4011; comparação entre modelos |
+| AUD-006 | Médio | Documentado no capítulo 5 (VLAN de gestão sem tag no AP); solução definitiva continua na entrega 1-F |
+
+### 2. Arquivos
+
+| Arquivo | Ação |
+|---|---|
+| `05-vlan.md` | Quadro de status; tabela de conceitos 802.1Q; bridge e portas endurecidas; aviso sobre a VLAN de gestão no AP; nova seção 5.7 (switch chip, CPU, hardware offload e comparação entre 5 modelos); item de checklist para a flag `H` |
+| `11-referencias.md` | Links de *L3 Hardware Offloading* e das páginas dos 5 produtos |
+| Removidos | Nenhum |
+
+### 3. Alterações, antes e depois
+
+| Tema | Antes | Depois |
+|---|---|---|
+| Bridge | `vlan-filtering=no` apenas | Também `protocol-mode=rstp` e `frame-types=admit-only-vlan-tagged` (porta da CPU só aceita tráfego com tag) |
+| Portas | `frame-types` definido; `ingress-filtering` implícito | `ingress-filtering=yes` explícito nas duas portas |
+| Conceitos | Nenhum | Tag, tagged, untagged, PVID, trunk, acesso, híbrida, VLAN nativa, VLAN de gerenciamento, frame types, ingress filtering, porta da CPU |
+| Hardware offload | Não explicado | Diferença entre switch chip e CPU; RB4011 com VLAN filtering em hardware (RouterOS 7) e roteamento sempre pela CPU; comandos para conferir no equipamento |
+| Comparação | Inexistente | 5 modelos, com CPU, switch chip, portas, VLAN filtering com offload e L3 offload |
+
+### 4. Fatos verificados nas fontes oficiais
+
+| Fato | Fonte |
+|---|---|
+| RTL8367, 88E6393X, MT7621 e outros: VLAN filtering com hardware offload "since RouterOS v7" | *Bridging and Switching* |
+| QCA8337 (RB3011): VLAN filtering desativa o hardware offload | Tabela de *Bridge Hardware Offloading* |
+| Só os dispositivos da lista têm L3 HW Offloading; RB3011, RB4011 e RB5009 não constam | *L3 Hardware Offloading* |
+| 98DX3236 (CRS326-24G-2S+) sem FastTrack e NAT em hardware | *L3 Hardware Offloading*, série 98DX3xxx |
+| `ingress-filtering` ligado por padrão desde o RouterOS 7; `frame-types` padrão `admit-all`; `protocol-mode` padrão `rstp` | *Bridging and Switching*, propriedades |
+| `frame-types=admit-only-vlan-tagged` na bridge como passo opcional de endurecimento | *Bridging and Switching*, exemplos de VLAN |
+| CPU, switch chip, portas e licença de cada modelo | Páginas oficiais dos produtos |
+
+### 5. Testes realizados
+
+| Teste | Resultado |
+|---|---|
+| Blocos de código fechados | OK |
+| Âncora `#63-tráfego-entre-redes-forward-ipv4` | OK |
+| Links novos (L3HW e 5 páginas de produto) | HTTP 200 |
+| Execução em equipamento | **Não realizada** |
+
+### 6. Limitações e riscos residuais
+
+- Não foi confirmado em documentação se a `sfp-sfpplus1` e a `ether3` do RB4011 estão ligadas ao switch chip ou direto à CPU. O capítulo manda conferir no equipamento.
+- **Modelo "CRS316" não existe no catálogo atual da MikroTik.** A comparação usa o CRS317-1G-16S+RM até confirmação.
+- O CRS326 tem variantes com switch chips diferentes. A comparação usa o CRS326-24G-2S+RM.
+- Nenhuma medição de desempenho foi feita. A comparação é de arquitetura, não de velocidade.
+- `frame-types=admit-only-vlan-tagged` na bridge precisa ser conferido em bancada junto com o acesso pela VLAN 99 (a VLAN 99 chega com tag à porta da CPU, então o acesso deve continuar).
+
+### 7. Pendências para o responsável
+
+1. Avaliar esta entrega e encaminhar às auditorias independentes.
+2. Confirmar o modelo pretendido no lugar do "CRS316" e a versão exata do CRS326.
+3. Informar o switch real da rede (marca e modelo), se não for MikroTik, para a seção 5.5.
+4. Autorizar (ou não) a entrega 1-F (UniFi), que precisa da versão do UniFi Network usada.

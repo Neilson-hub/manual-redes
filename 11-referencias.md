@@ -12,6 +12,8 @@
 | Firewall | 6 | [Firewall](https://help.mikrotik.com/docs/spaces/ROS/pages/250708066/Firewall) |
 | Rotas, distância e roteamento recursivo | 8 | [IP Routing](https://help.mikrotik.com/docs/spaces/ROS/pages/328084/IP+Routing) |
 | Failover entre links | 8 | [Failover (WAN Backup)](https://help.mikrotik.com/docs/spaces/ROS/pages/26476608) |
+| Roteamento e FastTrack no switch chip | 5 e 6 | [L3 Hardware Offloading](https://help.mikrotik.com/docs/spaces/ROS/pages/62390319/L3+Hardware+Offloading) |
+| Especificações dos equipamentos comparados | 5 | Páginas oficiais: [RB3011UiAS-RM](https://mikrotik.com/product/RB3011UiAS-RM), [RB4011iGS+RM](https://mikrotik.com/product/rb4011igs_rm), [RB5009UG+S+IN](https://mikrotik.com/product/rb5009ug_s_in), [CRS326-24G-2S+RM](https://mikrotik.com/product/CRS326-24G-2SplusRM), [CRS317-1G-16S+RM](https://mikrotik.com/product/crs317_1g_16s_rm) |
 | Netwatch | 9 | [Netwatch](https://help.mikrotik.com/docs/spaces/ROS/pages/8323208/Netwatch) |
 | NAT e comportamento do masquerade na troca de link | 8 | [NAT](https://help.mikrotik.com/docs/spaces/ROS/pages/3211299/NAT) |
 | SNMP e SNMPv3 | 9 | [SNMP](https://help.mikrotik.com/docs/spaces/ROS/pages/8978519/SNMP) |

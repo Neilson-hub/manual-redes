@@ -1,8 +1,27 @@
 # 5. VLANs e DHCP
 
+> 📋 **Status de validação:** revisado com a documentação oficial do RouterOS 7 (*Bridging and Switching*, *Bridge VLAN Table*, *L3 Hardware Offloading*) e com as páginas oficiais dos produtos, consultadas em 03/12/2026. **Ainda não validado em equipamento.**
+
 Neste capítulo o RB4011 passa a separar a rede em três VLANs ([tabela na topologia](02-topologia.md)) e a distribuir IPs em cada uma.
 
 No RouterOS 7, o jeito recomendado é **uma bridge com VLAN filtering**: as portas trunk entram na bridge, e as VLANs são interfaces criadas sobre ela.
+
+## Conceitos (IEEE 802.1Q)
+
+| Termo | Significado | Neste manual |
+|---|---|---|
+| **Tag** | Marca de 4 bytes no quadro Ethernet que diz a qual VLAN ele pertence (padrão IEEE 802.1Q) | – |
+| **Tagged** | A porta envia e recebe quadros **com** a marca | `sfp-sfpplus1` (VLANs 10 e 99) e `ether3` (VLANs 10 e 20) |
+| **Untagged** | A porta envia quadros **sem** a marca; o aparelho ligado nem sabe que existe VLAN | `ether3` na VLAN 99 |
+| **PVID** | VLAN em que entram os quadros recebidos **sem** marca | `ether3`: 99 |
+| **Porta trunk** | Só tagged, várias VLANs | `sfp-sfpplus1` |
+| **Porta de acesso** | Só untagged, uma VLAN | Portas dos computadores no switch (VLAN 10) |
+| **Porta híbrida** | Untagged em uma VLAN e tagged em outras | `ether3`, a porta do AP |
+| **VLAN nativa** | Nome comum para a VLAN untagged de uma porta trunk ou híbrida | VLAN 99 na `ether3` |
+| **VLAN de gerenciamento** | VLAN onde ficam os endereços de gerência dos equipamentos | VLAN 99 |
+| **Frame types** | Quais quadros a porta aceita: todos, só com marca ou só sem marca | Ver seção 5.1 |
+| **Ingress filtering** | Descarta, na entrada, quadros de VLANs das quais a porta não é membro | Ligado em todas as portas |
+| **Porta da CPU** | A própria interface `bridge-lan`: é por ela que o tráfego chega às interfaces de VLAN do roteador | `bridge-lan` tagged nas três VLANs |
 
 > ⚠️ Faça este capítulo conectado na `ether9`, usando o **Safe Mode** em blocos ([como usar](04-configuracao-basica.md#antes-de-começar-como-usar-o-safe-mode)): ligue no início de cada seção, teste e confirme com `Ctrl+X` no fim dela. O VLAN filtering só é ativado no último passo, depois de tudo pronto.
 
@@ -10,14 +29,23 @@ No RouterOS 7, o jeito recomendado é **uma bridge com VLAN filtering**: as port
 
 ```routeros
 /interface bridge
-add name=bridge-lan vlan-filtering=no comment="Bridge das VLANs"
+add name=bridge-lan vlan-filtering=no protocol-mode=rstp frame-types=admit-only-vlan-tagged \
+    comment="Bridge das VLANs"
 
 /interface bridge port
-# Uplink do switch: só tráfego com tag
-add bridge=bridge-lan interface=sfp-sfpplus1 frame-types=admit-only-vlan-tagged
-# AP UniFi: VLAN 99 sem tag (gestão do AP) e VLANs 10 e 20 com tag
-add bridge=bridge-lan interface=ether3 pvid=99 frame-types=admit-all
+# Uplink do switch (trunk): só tráfego com tag
+add bridge=bridge-lan interface=sfp-sfpplus1 frame-types=admit-only-vlan-tagged ingress-filtering=yes
+# AP UniFi (híbrida): VLAN 99 sem tag (gestão do AP) e VLANs 10 e 20 com tag
+add bridge=bridge-lan interface=ether3 pvid=99 frame-types=admit-all ingress-filtering=yes
 ```
+
+O que cada opção faz:
+
+- `frame-types=admit-only-vlan-tagged` **na bridge**: a porta da CPU só aceita tráfego com tag. Sem isso, quadros sem tag chegariam ao roteador pela VLAN 1, que este manual não usa. É o passo opcional de endurecimento indicado na documentação.
+- `ingress-filtering=yes`: já é o padrão desde o RouterOS 7, mas fica escrito para não depender do padrão.
+- `protocol-mode=rstp`: também é o padrão. O RSTP evita *loops* se alguém ligar dois cabos entre o switch e o roteador. Não desative.
+
+> As opções `frame-types` e `ingress-filtering` só têm efeito depois que o VLAN filtering é ligado (seção 5.6).
 
 ## 5.2 Quais VLANs passam em cada porta
 
@@ -29,6 +57,8 @@ add bridge=bridge-lan vlan-ids=99 tagged=bridge-lan,sfp-sfpplus1 untagged=ether3
 ```
 
 A VLAN 20 só vai para o AP: visitantes não usam pontos de rede cabeados.
+
+> **VLAN de gestão sem tag no AP.** O AP UniFi recebe o endereço de gerência pela VLAN 99 sem tag. Quem desligar o AP e ligar um notebook no cabo dele cai na VLAN 99. O firewall do [capítulo 6](06-firewall.md#61-estações-administrativas) limita esse risco: só as estações `ADMIN` gerenciam o roteador. A alternativa, passar a gestão do AP para uma VLAN com tag, depende da versão do UniFi e será tratada no [capítulo 7](07-wifi.md).
 
 ## 5.3 Interfaces e endereços das VLANs
 
@@ -100,12 +130,57 @@ Confira tudo antes deste passo. Ele é o que realmente passa a separar as redes.
 
 Ligue o Safe Mode antes deste comando. Depois, abra uma nova janela do Winbox em `192.168.88.1`: se entrar, confirme com `Ctrl+X`.
 
+## 5.7 Switch chip, CPU e hardware offload
+
+### Duas formas de encaminhar um pacote
+
+- **Switching em hardware:** o *switch chip* da placa repassa o quadro de uma porta para outra sozinho, na velocidade das portas, sem usar o processador. O RouterOS chama isso de *bridge hardware offloading*.
+- **Processamento pela CPU:** o processador recebe o pacote, aplica bridge, firewall, NAT e roteamento e o envia. É mais flexível, mas o limite passa a ser a capacidade do processador.
+
+O switch chip só cuida da camada 2 (quadros dentro de uma VLAN). **Roteamento entre VLANs, firewall e NAT** só acontecem no switch chip em equipamentos com *L3 Hardware Offloading*, que a MikroTik lista na documentação. Os roteadores RB3011, RB4011 e RB5009 **não** estão nessa lista.
+
+### O que isso significa no RB4011 deste manual
+
+- A documentação indica que o switch chip do RB4011 (RTL8367) consegue usar **VLAN filtering com hardware offload ao mesmo tempo**, a partir do RouterOS 7.
+- **Todo o tráfego entre VLANs e para a internet passa pela CPU** (4 núcleos ARM). Por isso o FastTrack do [capítulo 6](06-firewall.md#63-tráfego-entre-redes-forward-ipv4) faz diferença. Os testes de desempenho devem medir o tráfego roteado separado do tráfego dentro da mesma VLAN; a metodologia completa vem na validação científica do projeto (Fase 2).
+- O tráfego entre dois computadores da VLAN 10 fica no **switch externo** e nem chega ao RB4011.
+- Se a `sfp-sfpplus1` e a `ether3` estão ligadas ao switch chip ou direto à CPU, isso não foi confirmado na documentação consultada. Confira no equipamento:
+
+```routeros
+/interface ethernet switch print
+/interface ethernet switch port print
+/interface bridge port print
+```
+
+Na última, a flag **`H`** indica as portas da bridge com hardware offload ativo. Anote o resultado na documentação da rede.
+
+### Comparação entre equipamentos
+
+Dados das páginas oficiais dos produtos e das tabelas de *Bridge Hardware Offloading* e *L3 Hardware Offloading* da documentação do RouterOS, consultadas em 03/12/2026. **Não use os recursos de um modelo para outro:** o hardware offload depende do switch chip de cada equipamento.
+
+| Modelo exato | Tipo | CPU | Switch chip | Portas | VLAN filtering com HW offload | L3 HW offload (roteamento no switch chip) |
+|---|---|---|---|---|---|---|
+| RB3011UiAS-RM | Roteador | IPQ-8064, 2 núcleos, 1,4 GHz, ARM 32 bits | QCA8337 | 10 × 1G, 1 × SFP | **Não**: ligar o VLAN filtering desativa o offload | Não |
+| RB4011iGS+RM | Roteador | AL21400, 4 núcleos, até 1,9 GHz, ARM 32 bits | RTL8367SB | 10 × 1G, 1 × SFP+ | Sim (RouterOS 7) | Não |
+| RB5009UG+S+IN | Roteador | 88F7040, 4 núcleos, até 1,4 GHz, ARM 64 bits | 88E6393 | 7 × 1G, 1 × 2,5G, 1 × SFP+ | Sim | Não |
+| CRS326-24G-2S+RM | Switch | 98DX3236, 2 núcleos, 800 MHz | 98DX3236 (Marvell Prestera) | 24 × 1G, 2 × SFP+ | Sim | Sim, mas sem FastTrack/NAT em hardware (série 98DX3xxx) |
+| CRS317-1G-16S+RM | Switch | 98DX8216, 2 núcleos, 800 MHz | 98DX8216 (Marvell Prestera) | 1 × 1G, 16 × SFP+ | Sim | Sim |
+
+Leitura da tabela:
+
+- **RB3011:** com VLAN filtering, a bridge passa a depender da CPU. Para VLANs com switching em hardware nesse modelo, a documentação indica outro método (configuração de VLAN pelo menu do switch).
+- **RB4011 e RB5009:** fazem VLAN filtering no switch chip, mas roteiam pela CPU. Para comparar o desempenho de roteamento entre os dois, use os testes da MikroTik publicados na página de cada produto ou, melhor, a bancada da Fase 2.
+- **CRS326 e CRS317:** são switches. Podem rotear entre VLANs no próprio chip, mas o processador é fraco para firewall e NAT feitos pela CPU. Neste manual, o papel deles seria o de **switch** da rede, não o de roteador de borda.
+
+> O prompt do projeto cita um "CRS316". Não há modelo com esse nome no catálogo atual da MikroTik. A tabela traz o **CRS317-1G-16S+RM**, o mais próximo, até o responsável confirmar o modelo pretendido. O CRS326 também tem outras versões (por exemplo CRS326-24S+2Q+RM e CRS326-4C+20G+2Q+RM, com switch chip 98DX8332), com recursos diferentes.
+
 ## Checklist do capítulo
 
 - [ ] Um computador no switch recebe IP `192.168.10.x`
 - [ ] O AP recebe IP `192.168.99.x` (e depois a reserva `.10`)
 - [ ] O switch responde em `192.168.99.2`
 - [ ] `/interface bridge vlan print` mostra as portas corretas em cada VLAN
+- [ ] `/interface bridge port print` conferido e portas com flag `H` (hardware offload) anotadas
 - [ ] Safe Mode desligado ao final
 - [ ] Ponto de retorno salvo ([seção 4.9](04-configuracao-basica.md#49-backup-e-ponto-de-retorno)): `/export file=05-vlan` e `/system backup save name=05-vlan password="<SENHA_DO_BACKUP>"`
 
