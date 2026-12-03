@@ -13,6 +13,10 @@
 | Rotas, distância e roteamento recursivo | 8 | [IP Routing](https://help.mikrotik.com/docs/spaces/ROS/pages/328084/IP+Routing) |
 | Failover entre links | 8 | [Failover (WAN Backup)](https://help.mikrotik.com/docs/spaces/ROS/pages/26476608) |
 | Netwatch | 9 | [Netwatch](https://help.mikrotik.com/docs/spaces/ROS/pages/8323208/Netwatch) |
+| NAT e comportamento do masquerade na troca de link | 8 | [NAT](https://help.mikrotik.com/docs/spaces/ROS/pages/3211299/NAT) |
+| SNMP e SNMPv3 | 9 | [SNMP](https://help.mikrotik.com/docs/spaces/ROS/pages/8978519/SNMP) |
+| Logs e syslog | 9 | [Log](https://help.mikrotik.com/docs/spaces/ROS/pages/328094/Log) |
+| Envio de e-mail | 9 | [E-mail](https://help.mikrotik.com/docs/spaces/ROS/pages/24805377/E-mail) |
 
 ## Outras fontes
 

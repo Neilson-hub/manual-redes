@@ -50,6 +50,7 @@ Depois, em qualquer aparelho da VLAN 10, abra `http://192.168.10.50:3000` no nav
 | 12 | Usuário `admin` desativado | `/user print` | `admin` com flag `X` | ☐ OK ☐ Falha | |
 | 12a | IPv6 protegido | Se a operadora entregar IPv6: varredura de portas no IPv6 do roteador, feita de fora. Sem IPv6: `/ipv6 firewall filter print stats` | Nenhuma porta aberta; regras `IN6` e `FWD6` presentes | ☐ OK ☐ Falha | |
 | 12b | Anti-spoofing | Em um PC da VLAN 10, configurar o IP `192.168.20.77` com máscara `255.255.0.0` (/16) e gateway `192.168.10.1` e tentar navegar | Sem internet; contador da regra `anti-spoofing VLAN 10` sobe | ☐ OK ☐ Falha | |
+| 12c | SNMP só por SNMPv3 | Do servidor `192.168.99.20`: `snmpwalk -v3` da [seção 9.5](09-monitoramento.md#95-snmpv3) e, depois, `snmpwalk -v2c -c public 192.168.99.1` | v3 responde; v2c com `public` não responde | ☐ OK ☐ Falha | |
 
 ## Failover
 
@@ -89,7 +90,7 @@ Faça cada medição **3 vezes** e anote a média.
 | 25 | Senhas registradas no cofre de senhas do cliente | ☐ |
 | 26 | Diagrama e tabela de endereçamento atualizados | ☐ |
 | 27 | Cabos e portas identificados | ☐ |
-| 28 | Cronograma de manutenção preventiva entregue ([capítulo 9](09-monitoramento.md#96-manutenção-preventiva)) | ☐ |
+| 28 | Cronograma de manutenção preventiva entregue ([capítulo 9](09-monitoramento.md#99-manutenção-preventiva)) | ☐ |
 | 29 | Porta de manutenção desativada, **conectado pela VLAN 99** (`/interface ethernet set ether9 disabled=yes`). Para reativar, entre pela VLAN 99 e use `disabled=no` | ☐ |
 
 ---

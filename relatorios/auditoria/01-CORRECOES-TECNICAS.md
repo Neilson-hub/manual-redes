@@ -308,3 +308,74 @@ Registradas na seção 8.3 do capítulo, tabela "Origem do script": escape de va
 2. Confirmar se aceita a substituição da VRF por rotas `/32` com regras de output.
 3. Informar se algum link real é PPPoE ou DHCP, para priorizar esse cenário na bancada.
 4. Autorizar (ou não) a entrega 1-D (monitoramento e SNMPv3).
+
+---
+
+## Entrega 1-D — Monitoramento e SNMPv3
+
+| Campo | Valor |
+|---|---|
+| Branch | `fase-1/1d-monitoramento` (local, sem push), criada a partir de `fase-1/1c-failover` |
+| Data | 2026-12-03 |
+| Base técnica | MikroTik — *SNMP*, *Netwatch*, *Log*, *E-mail*, *Backup*; RFC 3826 (AES no SNMPv3) |
+
+### 1. Achados tratados
+
+| ID | Severidade | Situação após a entrega |
+|---|---|---|
+| AUD-011 | Médio | Corrigido em branch não publicada: SNMPv3 `authPriv` (SHA1 + AES) como padrão; v2c só como compatibilidade, com limitações |
+| AUD-013 | Médio | Concluído: export semanal enviado por e-mail (cópia fora do roteador); backup binário mensal manual, com justificativa |
+| AUD-021 | Baixo | Corrigido: "disco cheio de log" trocado por armazenamento cheio de arquivos antigos, com verificação de `free-hdd-space` |
+| **AUD-032** (novo) | Médio | **Encontrado e corrigido nesta entrega:** a comunidade SNMP usava `addresses=`; a documentação do RouterOS 7 lista a propriedade como `address`. O comando antigo provavelmente falharia |
+
+### 2. Arquivos
+
+| Arquivo | Ação |
+|---|---|
+| `09-monitoramento.md` | Reescrito: servidor de monitoramento; logs com `src-address`; e-mail; Netwatch com 4 destinos; SNMPv3; v2c de compatibilidade; o que monitorar; ferramentas (Zabbix, LibreNMS, PRTG, The Dude); backup automático; manutenção |
+| `10-validacao.md` | Novo teste 12c (SNMPv3); link para a seção 9.9 |
+| `11-referencias.md` | Links oficiais de NAT, SNMP, Log e E-mail (todos 200) |
+| Removidos | Nenhum |
+
+### 3. Alterações, antes e depois
+
+| Tema | Antes | Depois |
+|---|---|---|
+| SNMP | v2c, comunidade padrão renomeada, `addresses=192.168.99.0/24` | Padrão `public` com `read-access=no`; usuário `monitor-v3` com `security=private`, SHA1 e AES, `address=192.168.99.20/32`, só leitura |
+| Netwatch | 1 destino por link | Os 4 destinos do failover, com interpretação (um destino ou os dois) |
+| Syslog | Sem endereço de origem | `src-address=192.168.99.1`; aviso de que o syslog trafega sem criptografia |
+| E-mail | Uma frase | Configuração SMTP, teste, senha de app, alerta por e-mail no Netwatch |
+| Backup agendado | Export semanal só no roteador | Export semanal gerado e enviado por e-mail; backup binário mensal manual |
+| Ferramentas | Só citadas | Dados de cadastro SNMPv3 e observações de licença |
+| Métricas | Só na manutenção mensal | Tabela CPU, memória, temperatura, tráfego, erros e links, no RouterOS e por SNMP |
+
+**Por que o backup binário não é agendado:** o backup só é seguro com senha. Agendado, a senha ficaria no texto do script, que aparece no `/export`, inclusive no export enviado por e-mail toda semana.
+
+### 4. Testes realizados
+
+| Teste | Resultado |
+|---|---|
+| Blocos de código fechados | OK |
+| Âncoras (`#81-destinos-de-monitoramento`, `#83-método-avançado-script-com-contadores`, `#92-logs`, `#95-snmpv3`, `#99-manutenção-preventiva`) | OK pela API de Markdown do GitHub |
+| Links novos do capítulo 11 | 4 de 4 com HTTP 200 |
+| Coerência com o firewall (SNMP só de `192.168.99.20`) | OK |
+| Execução em equipamento | **Não realizada** |
+
+### 5. Limitações e riscos residuais
+
+- **Nada foi testado em um RB4011.** A confirmar em bancada:
+  - `address=` na comunidade SNMP;
+  - `server=` × `address=` no `/tool e-mail` (a documentação usa os dois);
+  - permissões `read,write,test` do script de export;
+  - anexo do export no e-mail.
+- O SNMPv3 do RouterOS só oferece SHA1 e AES-128. A proteção complementar é a restrição por endereço e o firewall.
+- O syslog é enviado sem criptografia, dentro da VLAN de gestão.
+- O export enviado por e-mail expõe a estrutura da rede (sem senhas) à caixa de destino.
+- Nomes de templates e menus das ferramentas (Zabbix, LibreNMS, PRTG, The Dude) não foram conferidos em uma instalação real.
+
+### 6. Pendências para o responsável
+
+1. Avaliar esta entrega e encaminhar às auditorias independentes.
+2. Informar qual ferramenta de monitoramento será usada, para documentar o cadastro passo a passo depois do teste.
+3. Informar se a empresa tem conta SMTP para o roteador.
+4. Autorizar (ou não) a entrega 1-E (VLANs, bridge e offload no RB4011).
