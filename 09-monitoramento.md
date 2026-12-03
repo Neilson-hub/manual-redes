@@ -6,7 +6,7 @@ Uma rede entregue precisa avisar quando algo dá errado e ter como ser restaurad
 
 ## 9.1 Servidor de monitoramento
 
-Este capítulo usa um servidor na VLAN de gestão, em `192.168.99.20` ([topologia](02-topologia.md)), que recebe os logs (syslog) e lê o roteador por SNMP. Pode ser o mesmo computador do controlador UniFi.
+Este capítulo usa um servidor na VLAN de gestão, em `192.168.99.25` ([topologia](02-topologia.md)), que recebe os logs (syslog) e lê o roteador por SNMP. Ele é separado da CloudKey+, que roda só os aplicativos UniFi.
 
 O firewall do [capítulo 6](06-firewall.md#62-proteção-do-roteador-input-ipv4) só libera o SNMP para esse endereço. Se o servidor ficar em outro IP, ajuste a regra do firewall, a comunidade SNMP (seção 9.5) e o destino do syslog (seção 9.2).
 
@@ -22,7 +22,7 @@ Para guardar o histórico fora do roteador, envie os avisos e erros ao servidor 
 
 ```routeros
 /system logging action
-add name=syslog target=remote remote=192.168.99.20 src-address=192.168.99.1
+add name=syslog target=remote remote=192.168.99.25 src-address=192.168.99.1
 /system logging
 add topics=warning action=syslog
 add topics=error action=syslog
@@ -39,14 +39,14 @@ Os alertas e o backup semanal deste capítulo são enviados por e-mail. Configur
 
 ```routeros
 /tool e-mail
-set server=smtp.empresa.com.br port=587 tls=starttls from="rb4011@empresa.com.br" \
-    user="rb4011@empresa.com.br" password="<SENHA_DO_EMAIL>"
+set server=smtp.empresa.com.br port=587 tls=starttls from="rb5009@empresa.com.br" \
+    user="rb5009@empresa.com.br" password="<SENHA_DO_EMAIL>"
 ```
 
 Teste:
 
 ```routeros
-/tool e-mail send to="<EMAIL_DO_SUPORTE>" subject="Teste do RB4011" body="Envio de e-mail funcionando"
+/tool e-mail send to="<EMAIL_DO_SUPORTE>" subject="Teste do RB5009" body="Envio de e-mail funcionando"
 ```
 
 - Prefira uma conta exclusiva para o roteador. No Gmail e em serviços parecidos, use uma **senha de app**, e não a senha da conta.
@@ -82,7 +82,7 @@ Para receber por e-mail, acrescente o envio ao lado do `:log` no `down-script`, 
 
 ```routeros
 /tool netwatch set [find comment="Link1 destino A"] \
-    down-script=":log warning \"Link1: 9.9.9.9 sem resposta\"; /tool e-mail send to=\"<EMAIL_DO_SUPORTE>\" subject=\"RB4011: Link1 destino A sem resposta\""
+    down-script=":log warning \"Link1: 9.9.9.9 sem resposta\"; /tool e-mail send to=\"<EMAIL_DO_SUPORTE>\" subject=\"RB5009: Link1 destino A sem resposta\""
 ```
 
 > No [método avançado de failover](08-failover.md#83-método-avançado-script-com-contadores), o próprio script registra cada troca de link (`FAILOVER:`). O Netwatch continua útil para saber qual destino falhou.
@@ -97,7 +97,7 @@ Para acompanhar o uso dos links, CPU, memória e temperatura ao longo do tempo, 
 set [find default=yes] read-access=no
 
 # Usuario SNMPv3: autenticacao e criptografia, so leitura, so do servidor
-add name=monitor-v3 address=192.168.99.20/32 security=private \
+add name=monitor-v3 address=192.168.99.25/32 security=private \
     authentication-protocol=SHA1 authentication-password="<SENHA_AUTENTICACAO_SNMP>" \
     encryption-protocol=AES encryption-password="<SENHA_CRIPTOGRAFIA_SNMP>" \
     read-access=yes write-access=no
@@ -110,14 +110,14 @@ add name=monitor-v3 address=192.168.99.20/32 security=private \
 - O RouterOS oferece SHA1 e AES (AES de 128 bits, RFC 3826) para SNMPv3. Não há opção mais forte; por isso o acesso também é limitado por endereço e por firewall.
 - `write-access=no`: a ferramenta só lê, nunca altera o roteador.
 
-Teste a partir do servidor `192.168.99.20` (pacote `snmp`/net-snmp no Linux):
+Teste a partir do servidor `192.168.99.25` (pacote `snmp`/net-snmp no Linux):
 
 ```bash
 snmpwalk -v3 -l authPriv -u monitor-v3 -a SHA -A '<SENHA_AUTENTICACAO_SNMP>' \
     -x AES -X '<SENHA_CRIPTOGRAFIA_SNMP>' 192.168.99.1 system
 ```
 
-A resposta deve trazer o nome `RB4011-Matriz`. O mesmo teste com `-v2c -c public` **não** deve responder.
+A resposta deve trazer o nome `RB5009-Matriz`. O mesmo teste com `-v2c -c public` **não** deve responder.
 
 ### SNMPv2c: só para compatibilidade
 
@@ -129,7 +129,7 @@ Use somente se a ferramenta de monitoramento não aceitar SNMPv3. Limitações:
 
 ```routeros
 /snmp community
-add name="<COMUNIDADE_LONGA_E_ALEATORIA>" address=192.168.99.20/32 security=none read-access=yes write-access=no
+add name="<COMUNIDADE_LONGA_E_ALEATORIA>" address=192.168.99.25/32 security=none read-access=yes write-access=no
 ```
 
 ## 9.6 O que monitorar
@@ -147,7 +147,7 @@ A MIB da MikroTik (temperatura e outros dados próprios do equipamento) pode ser
 
 ### Ferramentas
 
-Todas leem o roteador por SNMP. Em qualquer uma, cadastre o RB4011 com os dados do SNMPv3 da seção 9.5:
+Todas leem o roteador por SNMP. Em qualquer uma, cadastre o RB5009 com os dados do SNMPv3 da seção 9.5:
 
 | Campo | Valor |
 |---|---|
@@ -160,7 +160,7 @@ Todas leem o roteador por SNMP. Em qualquer uma, cadastre o RB4011 com os dados 
 
 | Ferramenta | Licença | Observação |
 |---|---|---|
-| **Zabbix** | Livre | Tem templates para equipamentos MikroTik por SNMP; escolha na versão instalada o do RB4011 ou o genérico de MikroTik |
+| **Zabbix** | Livre | Tem templates para equipamentos MikroTik por SNMP; escolha na versão instalada o do RB5009 ou o genérico de MikroTik |
 | **LibreNMS** | Livre | Reconhece o RouterOS sozinho ao cadastrar o equipamento |
 | **PRTG** | Paga, com versão gratuita limitada | Cada métrica é um sensor; confira o limite de sensores da licença antes de adotar |
 | **The Dude** | Gratuita, da própria MikroTik | Confira na documentação oficial os requisitos da versão atual |
@@ -223,7 +223,7 @@ Grande parte das paradas vem de falhas que dão sinal antes: armazenamento cheio
 | | Os dois links funcionando | `/ip route print where dst-address=0.0.0.0/0` (rota `Link2` disponível em espera) |
 | | Export semanal recebido | E-mail com o arquivo `backup-semanal.rsc` |
 | **Mensal** | Backup binário | Seção 9.8, arquivo guardado fora do roteador |
-| | Uso de CPU, memória e temperatura do RB4011 | Gráficos da ferramenta de monitoramento, ou `/system resource print` e `/system health print` |
+| | Uso de CPU, memória e temperatura do RB5009 | Gráficos da ferramenta de monitoramento, ou `/system resource print` e `/system health print` |
 | | Atualizações do RouterOS e do UniFi | `/system package update check-for-updates` e o painel do UniFi Network |
 | | Erros nas portas | `/interface ethernet print stats` (colunas de erro de recepção e de FCS devem ficar em zero) |
 | | Espaço livre no roteador | `/system resource print` (`free-hdd-space`); apague backups antigos em **Files** |
@@ -239,10 +239,10 @@ Registre cada manutenção (data, o que foi feito, quem fez). Esse histórico mo
 
 ## Checklist do capítulo
 
-- [ ] Logs de aviso e erro chegando ao servidor `192.168.99.20`
+- [ ] Logs de aviso e erro chegando ao servidor `192.168.99.25`
 - [ ] E-mail de teste recebido
 - [ ] Netwatch registra no log quando um destino para de responder (teste junto com o failover)
-- [ ] `snmpwalk` com SNMPv3 responde do servidor `192.168.99.20`; com `public` não responde
+- [ ] `snmpwalk` com SNMPv3 responde do servidor `192.168.99.25`; com `public` não responde
 - [ ] Ferramenta de monitoramento mostrando CPU, memória, temperatura e tráfego
 - [ ] Export semanal testado e recebido por e-mail
 - [ ] Primeiro backup binário mensal guardado fora do roteador

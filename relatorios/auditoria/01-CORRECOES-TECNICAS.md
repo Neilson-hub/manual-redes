@@ -450,3 +450,61 @@ Registradas na seção 8.3 do capítulo, tabela "Origem do script": escape de va
 2. Confirmar o modelo pretendido no lugar do "CRS316" e a versão exata do CRS326.
 3. Informar o switch real da rede (marca e modelo), se não for MikroTik, para a seção 5.5.
 4. Autorizar (ou não) a entrega 1-F (UniFi), que precisa da versão do UniFi Network usada.
+
+---
+
+## Entrega 1-G: troca do equipamento de referência para RB5009, U7 Lite e CloudKey+
+
+**Branch:** `fase-1/1g-rb5009` (criada a partir de `fase-1/1e-vlan-offload`). **Data:** 03/12/2026.
+
+### 1. Decisão que originou a entrega
+
+Por decisão do responsável em 03/12/2026, o manual passa a usar como referência **1 × MikroTik RB5009UG+S+IN, 3 × UniFi U7 Lite e 1 × UniFi CloudKey+ (UCK-G2-PLUS)**. O responsável informou que:
+
+- esse conjunto é de **outro cenário**, não da rede escolar;
+- o monitoramento (syslog e SNMP) fica em **outro servidor na VLAN 99**, separado da CloudKey+;
+- **cada AP tem a sua fonte PoE** (o RB5009 não tem saída PoE).
+
+### 2. Alterações
+
+| Arquivo | Alteração |
+|---|---|
+| `02-topologia.md` | Diagrama e nova tabela "Portas do RB5009": WAN em `ether1`/`ether2`, APs em `ether3` a `ether5` (híbridas), CloudKey+ em `ether6` (acesso VLAN 99), `ether7` livre, manutenção em `ether8`, switch na `sfp-sfpplus1`. Endereços fixos: APs `.11` a `.13`, CloudKey+ `.20`, servidor de monitoramento `.25`. Notas sobre alimentação e a porta de 2,5 Gbit/s |
+| `README.md`, `01-introducao.md` | Equipamentos novos; selo Wi-Fi 7; nota de que versões anteriores usavam o RB4011 |
+| `03-seguranca-fisica.md`, `04-configuracao-basica.md` | Porta de manutenção `ether8`; só a `ether7` desativada; identidade `RB5009-Matriz` |
+| `05-vlan.md` | Portas da bridge e tabela de VLANs para 3 APs e CloudKey+; reservas de DHCP por MAC (antes por `host-name~"U6"`); seção 5.7 reescrita para o RB5009 |
+| `06-firewall.md` | `ether8`; SNMP a partir de `.25`; regra opcional de internet para a CloudKey+; nota de L3HW citando o RB5009 |
+| `07-wifi.md` | Reescrito: CloudKey+, adoção dos 3 APs, redes, SSIDs e planejamento de canais para três APs |
+| `08-failover.md`, `09-monitoramento.md`, `10-validacao.md` | Servidor `.25`, nomes e assuntos de e-mail do RB5009, `ether8`, textos com vários APs |
+| `12-equipamentos-e-custos.md` | Lista de equipamentos: RB5009, 3 × U7 Lite, 3 fontes PoE, CloudKey+, servidor de monitoramento; tabelas de comparação e economia ajustadas |
+
+### 3. Fontes consultadas
+
+| Afirmação | Fonte |
+|---|---|
+| RB5009: portas, switch chip Marvell com ligação de 10 Gbit/s à CPU, PoE só de entrada na porta 1 | Página oficial do RB5009UG+S+IN |
+| U7 Lite: Wi-Fi 7 em 2,4 e 5 GHz, 2,5 GbE, PoE até 13 W (42,5 a 57 V), cerca de 115 m², 802.11r/k/v, UniFi Network 9.0.114 ou mais novo | Página oficial da Ubiquiti (techspecs) |
+| CloudKey+: PoE ou USB-C, 1 GbE | Página oficial da Ubiquiti (techspecs) |
+
+### 4. Testes realizados
+
+| Teste | Resultado |
+|---|---|
+| Blocos de código fechados em todos os capítulos | OK |
+| Âncoras internas entre capítulos | OK |
+| Busca por restos de `RB4011`, `ether9`, `ether10`, `99.10`, "Wi-Fi 6" e "injetor" | Só restam as citações intencionais (comparação do capítulo 5 e nota histórica) |
+| Execução em equipamento | **Não realizada** |
+
+### 5. Limitações e riscos residuais
+
+- **Qual porta do RB5009 é a de 2,5 Gbit/s** não foi fixada no texto; o capítulo 2 manda conferir com `/interface ethernet print`.
+- Os nomes de menus do UniFi Network e o usuário padrão `ubnt`/`ubnt` para SSH antes da adoção estão marcados "a confirmar" e serão conferidos na entrega 1-F.
+- O suporte de rack do RB5009 é vendido à parte; o modelo do suporte não foi citado.
+- Os MACs nas reservas de DHCP são exemplos (`AA:BB:CC:DD:EE:0x`).
+- **O prompt da Fase 2 ainda descreve o cenário de referência com o RB4011** (migração RB3011 → RB4011). Ele precisa ser revisto pelo responsável antes da Fase 2.
+
+### 6. Pendências para o responsável
+
+1. Avaliar esta entrega.
+2. Informar a versão do UniFi Network instalada na CloudKey+ (entrega 1-F).
+3. Decidir se o prompt da Fase 2 passa a usar o RB5009 como equipamento de bancada.

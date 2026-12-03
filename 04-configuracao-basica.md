@@ -4,7 +4,7 @@ Aqui o roteador ganha nome, acesso seguro, horário certo, DNS, internet e um po
 
 > 📋 **Status de validação:** revisado com a documentação oficial do RouterOS 7 (consultada em 02/12/2026). **Ainda não validado em equipamento.** A versão exata do RouterOS testada será registrada aqui após o teste em bancada.
 
-> ⚠️ Parta de um RB4011 **sem a configuração de fábrica** e com o RouterOS 7.x. Conecte o notebook na `ether9`.
+> ⚠️ Parta de um RB5009 **sem a configuração de fábrica** e com o RouterOS 7.x. Conecte o notebook na `ether8`.
 
 > 🔌 **Deixe os cabos das operadoras desligados** da `ether1` e da `ether2` até a seção 4.7. O roteador só deve ver a internet depois que a proteção provisória da seção 4.6 estiver ativa.
 
@@ -35,24 +35,24 @@ Neste capítulo, o Safe Mode é usado nas seções 4.3 e 4.4 (um bloco) e na se�
 
 *Sem Safe Mode.*
 
-Sem a configuração de fábrica, o roteador ainda não tem IP. O primeiro acesso é pelo **Winbox via endereço MAC**: abra o Winbox no notebook ligado na `ether9`, aba **Neighbors**, e conecte pelo MAC do roteador com o usuário `admin`.
+Sem a configuração de fábrica, o roteador ainda não tem IP. O primeiro acesso é pelo **Winbox via endereço MAC**: abra o Winbox no notebook ligado na `ether8`, aba **Neighbors**, e conecte pelo MAC do roteador com o usuário `admin`.
 
 Crie um acesso por IP que não depende de bridge nem de VLAN:
 
 ```routeros
-/ip address add address=192.168.88.1/24 interface=ether9 comment="Manutencao"
+/ip address add address=192.168.88.1/24 interface=ether8 comment="Manutencao"
 ```
 
 Configure o notebook com o IP `192.168.88.10/24` e reconecte o Winbox pelo IP `192.168.88.1`.
 
-> A `ether9` fica ativa durante a implantação. Ao final, ela é desativada (ver o [capítulo 10](10-validacao.md#entrega)) e só volta a ser ligada quando houver manutenção.
+> A `ether8` fica ativa durante a implantação. Ao final, ela é desativada (ver o [capítulo 10](10-validacao.md#entrega)) e só volta a ser ligada quando houver manutenção.
 
 ## 4.2 Identidade e usuário
 
 *Sem Safe Mode: este passo exige entrar com outro usuário, e isso desfaria o bloco.*
 
 ```routeros
-/system identity set name=RB4011-Matriz
+/system identity set name=RB5009-Matriz
 
 # Troque <SENHA_FORTE> por uma senha forte (sem os sinais < >)
 /user add name=suporte group=full password="<SENHA_FORTE>"
@@ -85,7 +85,7 @@ add name=MGMT comment="Redes de gestao"
 /interface list member
 add list=WAN interface=ether1
 add list=WAN interface=ether2
-add list=MGMT interface=ether9
+add list=MGMT interface=ether8
 ```
 
 ## 4.4 Serviços de acesso e portas sem uso
@@ -104,11 +104,11 @@ set winbox address=192.168.99.0/24,192.168.88.0/24
 /tool bandwidth-server set enabled=no
 ```
 
-Desative também as portas livres da [topologia](02-topologia.md). Elas foram listadas no [capítulo 3](03-seguranca-fisica.md#portas-sem-uso):
+Desative também a porta livre da [topologia](02-topologia.md), citada no [capítulo 3](03-seguranca-fisica.md#portas-sem-uso):
 
 ```routeros
 /interface ethernet
-set [find name~"^ether(4|5|6|7|8|10)$"] disabled=yes
+set ether7 disabled=yes
 ```
 
 **Teste antes de confirmar.** Sem fechar a sessão atual, abra uma nova janela do Winbox e entre em `192.168.88.1` com o usuário `suporte`. Se entrar, confirme o bloco com `Ctrl+X`. Se não entrar, saia da sessão atual com `Ctrl+D`, **sem confirmar**: as mudanças do bloco são desfeitas.
@@ -221,7 +221,7 @@ Veja o campo `status`:
 /system package update install
 ```
 
-Depois da reinicialização, reconecte pela `ether9` (`192.168.88.1`) e confira o firmware da placa (RouterBOOT):
+Depois da reinicialização, reconecte pela `ether8` (`192.168.88.1`) e confira o firmware da placa (RouterBOOT):
 
 ```routeros
 /system routerboard print
@@ -286,8 +286,8 @@ Carregue o backup do ponto de retorno desejado. O roteador reinicia com aquela c
 
 Tente nesta ordem, da menos para a mais destrutiva:
 
-1. **Porta de manutenção por IP:** notebook na `ether9` com `192.168.88.10/24`, Winbox em `192.168.88.1`.
-2. **Porta de manutenção por MAC:** Winbox, aba **Neighbors**, conectando pelo MAC. Funciona mesmo se o IP da `ether9` for apagado, porque o MAC Server continua liberado na lista `MGMT`.
+1. **Porta de manutenção por IP:** notebook na `ether8` com `192.168.88.10/24`, Winbox em `192.168.88.1`.
+2. **Porta de manutenção por MAC:** Winbox, aba **Neighbors**, conectando pelo MAC. Funciona mesmo se o IP da `ether8` for apagado, porque o MAC Server continua liberado na lista `MGMT`.
 3. **Reset da configuração pelo botão:** com o roteador desligado, segure o botão de reset, ligue a energia e solte quando o LED **USR** começar a piscar. **Toda a configuração é apagada**, inclusive usuários e senhas. Depois, envie o último `.backup` pelo menu **Files** do Winbox e carregue-o como acima.
 4. **Netinstall:** reinstala o RouterOS do zero. É o último recurso. Siga a [documentação oficial](https://help.mikrotik.com/docs/spaces/ROS/pages/24805390/Netinstall) e depois restaure o backup.
 
@@ -295,7 +295,7 @@ Tente nesta ordem, da menos para a mais destrutiva:
 
 ## Checklist do capítulo
 
-- [ ] Acesso pela `ether9` funcionando com o usuário `suporte`
+- [ ] Acesso pela `ether8` funcionando com o usuário `suporte`
 - [ ] Usuário `admin` desativado
 - [ ] Regras provisórias `PROV:` (IPv4 e IPv6) ativas **antes** de ligar as operadoras
 - [ ] Serviços desnecessários e portas sem uso desativados

@@ -1,11 +1,11 @@
 # Manual de Redes: alto desempenho e baixo custo com MikroTik e UniFi
 
-Roteiro completo e prático para implantar a rede de uma pequena empresa com **MikroTik RB4011**, **switch gerenciável** e **Access Point UniFi Wi-Fi 6**: do rack ao relatório de testes.
+Roteiro completo e prático para implantar a rede de uma pequena empresa com **MikroTik RB5009**, **switch gerenciável**, **três Access Points UniFi U7 Lite (Wi-Fi 7)** e **CloudKey+**: do rack ao relatório de testes.
 
 > 🎓 Este manual é a parte prática do meu Trabalho de Conclusão de Curso em Sistemas de Informação na UNEMAT (Campus de Sinop, 2024), *Redes de Computadores com Alto Desempenho e Baixo Custo: Quebrando Barreiras*. A pergunta que ele responde: **como montar uma rede de alto desempenho gastando pouco?**
 
 ![RouterOS 7](https://img.shields.io/badge/RouterOS-7.x-2B2D42?logo=mikrotik&logoColor=white)
-![UniFi](https://img.shields.io/badge/UniFi-Wi--Fi%206-0559C9?logo=ubiquiti&logoColor=white)
+![UniFi](https://img.shields.io/badge/UniFi-Wi--Fi%207-0559C9?logo=ubiquiti&logoColor=white)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
 ## O que esta rede entrega
@@ -19,10 +19,10 @@ Roteiro completo e prático para implantar a rede de uma pequena empresa com **M
 
 ```mermaid
 flowchart LR
-    ISP1["Operadora 1"] --> RB["MikroTik RB4011"]
+    ISP1["Operadora 1"] --> RB["MikroTik RB5009"]
     ISP2["Operadora 2"] --> RB
     RB --> SW["Switch 48 portas<br/>VLAN 10"]
-    RB --> AP["AP UniFi<br/>VLANs 10 e 20"]
+    RB --> AP["3 × AP UniFi U7 Lite<br/>VLANs 10 e 20"]
 ```
 
 ## Sumário

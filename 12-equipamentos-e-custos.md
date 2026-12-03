@@ -12,13 +12,14 @@ O ponto central deste manual é entregar **desempenho de rede corporativa com cu
 
 | Item | Modelo de referência | Qtd. | Preço unitário (R$) | Total (R$) |
 |---|---|---|---|---|
-| Roteador | MikroTik RB4011iGS+RM (versão para rack) | 1 | | |
+| Roteador | MikroTik RB5009UG+S+IN (para rack, confira com o fornecedor o suporte compatível, vendido à parte) | 1 | | |
 | Switch gerenciável | 48 portas gigabit + uplink SFP+, com VLAN 802.1Q | 1 | | |
 | Módulo ou cabo SFP+ | Cabo DAC SFP+ 10G (1 m), compatível com os dois lados | 1 | | |
-| Access Point | UniFi Wi-Fi 6 (ex.: U6+ ou U6 Pro) | 1 | | |
-| Injetor PoE | 802.3af/at, compatível com o AP | 1 | | |
-| Controlador UniFi | Software em um PC existente (sem custo) ou Cloud Key | 1 | | |
-| Nobreak | Potência para roteador, switch, AP e modems, com autonomia ≥ 15 min | 1 | | |
+| Access Point | UniFi U7 Lite (Wi-Fi 7) | 3 | | |
+| Fonte PoE dos APs | Compatível com o U7 Lite (até 13 W, 42,5 a 57 V); confira se acompanha o AP | 3 | | |
+| Controlador UniFi | UniFi CloudKey+ (UCK-G2-PLUS), com fonte PoE ou carregador USB-C | 1 | | |
+| Servidor de monitoramento | PC ou servidor existente na VLAN 99 (syslog e SNMP, [capítulo 9](09-monitoramento.md)) | 1 | | |
+| Nobreak | Potência para roteador, switch, APs, CloudKey+, servidor de monitoramento e modems, com autonomia ≥ 15 min | 1 | | |
 | **Subtotal ativos** | | | | |
 
 ### Infraestrutura e cabeamento
@@ -64,7 +65,7 @@ Para mostrar o "baixo custo" com números, cote a mesma rede com equipamentos de
 |---|---|---|---|
 | Roteador e firewall | | | |
 | Switch 48 portas | | | |
-| Access Point Wi-Fi 6 | | | |
+| Access Points Wi-Fi 7 (3 unidades) e controlador | | | |
 | Licenças anuais (se houver) | R$ 0 | | |
 | **Total** | | | |
 | **Economia** | | | |
@@ -75,8 +76,8 @@ Para mostrar o "baixo custo" com números, cote a mesma rede com equipamentos de
 
 | Pode economizar | Não economize |
 |---|---|
-| Controlador UniFi em software, num PC que já existe | Cabo Cat6 de cobre de verdade (evite cabo CCA, de alumínio cobreado) |
-| Switch sem PoE, se o AP usar injetor | Nobreak e DPS: uma queima custa mais que eles |
+| Switch sem PoE: os APs usam fonte PoE própria | Cabo Cat6 de cobre de verdade (evite cabo CCA, de alumínio cobreado) |
+| Servidor de monitoramento num PC que já existe | Nobreak e DPS: uma queima custa mais que eles |
 | Rack de parede em vez de rack de piso, se couber | Switch **gerenciável**: sem VLAN, não há segmentação |
 | | Teste dos pontos: um cabo ruim derruba o desempenho e é difícil de achar depois |
 

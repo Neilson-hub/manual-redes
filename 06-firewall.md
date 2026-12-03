@@ -6,7 +6,7 @@ O firewall segue um princípio simples: **libera só o que é necessário e bloq
 
 > ⚠️ Nenhum conjunto de regras garante segurança absoluta. O firewall reduz a exposição, mas não substitui senhas fortes, atualização do RouterOS, segurança física e monitoramento.
 
-> ⚠️ Aplique conectado na `ether9` com **Safe Mode** ([como usar](04-configuracao-basica.md#antes-de-começar-como-usar-o-safe-mode)), uma seção por bloco. Se errar uma regra de input e perder o acesso, o Safe Mode desfaz o bloco, o que pode levar alguns minutos. Antes de confirmar cada bloco com `Ctrl+X`, abra uma nova janela do Winbox para testar o acesso.
+> ⚠️ Aplique conectado na `ether8` com **Safe Mode** ([como usar](04-configuracao-basica.md#antes-de-começar-como-usar-o-safe-mode)), uma seção por bloco. Se errar uma regra de input e perder o acesso, o Safe Mode desfaz o bloco, o que pode levar alguns minutos. Antes de confirmar cada bloco com `Ctrl+X`, abra uma nova janela do Winbox para testar o acesso.
 
 ## Firewall, NAT e roteamento
 
@@ -55,7 +55,7 @@ A gerência do roteador fica restrita a **estações administrativas**, e não �
 
 ```routeros
 /ip firewall address-list
-add list=ADMIN address=192.168.88.0/24 comment="Notebook na porta de manutencao (ether9)"
+add list=ADMIN address=192.168.88.0/24 comment="Notebook na porta de manutencao (ether8)"
 add list=ADMIN address=192.168.99.30 comment="Estacao do tecnico na VLAN 99"
 ```
 
@@ -69,7 +69,7 @@ add chain=input action=accept connection-state=established,related,untracked com
 add chain=input action=drop connection-state=invalid comment="IN: descarta pacotes invalidos"
 add chain=input action=accept protocol=icmp comment="IN: ping e mensagens ICMP"
 add chain=input action=accept in-interface-list=MGMT src-address-list=ADMIN protocol=tcp dst-port=8291,22 comment="IN: Winbox e SSH so das estacoes ADMIN"
-add chain=input action=accept in-interface=vlan99-gestao src-address=192.168.99.20 protocol=udp dst-port=161 comment="IN: SNMP so do servidor de monitoramento"
+add chain=input action=accept in-interface=vlan99-gestao src-address=192.168.99.25 protocol=udp dst-port=161 comment="IN: SNMP so do servidor de monitoramento"
 add chain=input action=accept in-interface-list=LAN protocol=udp dst-port=53,67 comment="IN: DNS e DHCP para a rede interna"
 add chain=input action=accept in-interface-list=LAN protocol=tcp dst-port=53 comment="IN: DNS via TCP"
 add chain=input action=drop comment="IN: bloqueia todo o resto"
@@ -104,14 +104,14 @@ add chain=forward action=drop comment="FWD: bloqueia todo o resto, inclusive ent
 
 **FastTrack.** A primeira regra acelera as conexões já aceitas: os pacotes seguintes passam direto, sem percorrer o firewall inteiro, o que alivia o processador. Só conexões já aprovadas pelas regras de baixo são aceleradas. O tráfego acelerado não passa por filas (*queues*): se for limitar banda por VLAN, desative a primeira regra.
 
-> O exemplo oficial da MikroTik usa FastTrack sem aceleração em hardware. A opção `hw-offload` só tem efeito nos equipamentos da lista de suporte a *L3 Hardware Offloading*, e o RB4011 não consta nessa lista. Por isso ela não é usada aqui.
+> O exemplo oficial da MikroTik usa FastTrack sem aceleração em hardware. A opção `hw-offload` só tem efeito nos equipamentos da lista de suporte a *L3 Hardware Offloading*, e o RB5009 (assim como o RB4011) não consta nessa lista. Por isso ela não é usada aqui.
 
-Se o controlador UniFi precisar de internet para atualizações, libere só ele, antes da regra final:
+A CloudKey+ precisa de internet para atualizar o UniFi e o firmware dos APs. Libere só ela, antes da regra final:
 
 ```routeros
 /ip firewall filter
 add chain=forward action=accept in-interface=vlan99-gestao src-address=192.168.99.20 out-interface-list=WAN \
-    comment="FWD: controlador UniFi para a internet" place-before=[find comment="FWD: bloqueia todo o resto, inclusive entre VLANs"]
+    comment="FWD: CloudKey+ (controlador UniFi) para a internet" place-before=[find comment="FWD: bloqueia todo o resto, inclusive entre VLANs"]
 ```
 
 ## 6.4 Firewall IPv6
@@ -194,7 +194,7 @@ A matriz abaixo corresponde exatamente às regras das seções 6.2 a 6.4. Se uma
 | **Internet** | – | ❌ | ❌ | ❌ |
 
 \* Entre visitantes, quem bloqueia é o isolamento de clientes do AP ([capítulo 7](07-wifi.md)).
-\*\* Exceto o controlador `192.168.99.20`, se a regra opcional da seção 6.3 for aplicada.
+\*\* Exceto a CloudKey+ `192.168.99.20`, se a regra opcional da seção 6.3 for aplicada.
 
 O tráfego dentro da mesma VLAN não passa pelo roteador e não depende do firewall.
 
@@ -202,8 +202,8 @@ O tráfego dentro da mesma VLAN não passa pelo roteador e não depende do firew
 
 | Origem | Winbox e SSH | DNS e DHCP | SNMP | Ping |
 |---|---|---|---|---|
-| Estações `ADMIN` (`ether9` e `192.168.99.30`) | ✅ | ✅ VLAN 99 | ❌ | ✅ |
-| Servidor `192.168.99.20` | ❌ | ✅ | ✅ | ✅ |
+| Estações `ADMIN` (`ether8` e `192.168.99.30`) | ✅ | ✅ VLAN 99 | ❌ | ✅ |
+| Servidor de monitoramento `192.168.99.25` | ❌ | ✅ | ✅ | ✅ |
 | Demais aparelhos da VLAN 99 | ❌ | ✅ | ❌ | ✅ |
 | VLANs 10 e 20 | ❌ | ✅ | ❌ | ✅ |
 | Internet | ❌ | ❌ | ❌ | ✅ |

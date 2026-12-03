@@ -242,7 +242,7 @@ Este método parte do script de failover por VRF da versão original deste manua
 | Sem anti-oscilação | `esperaMinima` antes de reativar |
 | Variáveis `:global` para tudo e permissões amplas (`password`, `sensitive`, `sniff`, `romon`) | `:local` onde possível e só `read,write,test` |
 | Destino `8.8.8.8` também usado como DNS | Destinos separados do DNS |
-| Citava `ether3`, que neste manual é a porta do AP | Interfaces da [topologia](02-topologia.md) |
+| Citava `ether3`, que neste manual é a porta do AP 1 | Interfaces da [topologia](02-topologia.md) |
 
 ## 8.4 Comportamento das conexões abertas
 

@@ -2,7 +2,7 @@
 
 > 📋 **Status de validação:** revisado com a documentação oficial do RouterOS 7 (*Bridging and Switching*, *Bridge VLAN Table*, *L3 Hardware Offloading*) e com as páginas oficiais dos produtos, consultadas em 03/12/2026. **Ainda não validado em equipamento.**
 
-Neste capítulo o RB4011 passa a separar a rede em três VLANs ([tabela na topologia](02-topologia.md)) e a distribuir IPs em cada uma.
+Neste capítulo o RB5009 passa a separar a rede em três VLANs ([tabela na topologia](02-topologia.md)) e a distribuir IPs em cada uma.
 
 No RouterOS 7, o jeito recomendado é **uma bridge com VLAN filtering**: as portas trunk entram na bridge, e as VLANs são interfaces criadas sobre ela.
 
@@ -11,19 +11,19 @@ No RouterOS 7, o jeito recomendado é **uma bridge com VLAN filtering**: as port
 | Termo | Significado | Neste manual |
 |---|---|---|
 | **Tag** | Marca de 4 bytes no quadro Ethernet que diz a qual VLAN ele pertence (padrão IEEE 802.1Q) | – |
-| **Tagged** | A porta envia e recebe quadros **com** a marca | `sfp-sfpplus1` (VLANs 10 e 99) e `ether3` (VLANs 10 e 20) |
-| **Untagged** | A porta envia quadros **sem** a marca; o aparelho ligado nem sabe que existe VLAN | `ether3` na VLAN 99 |
-| **PVID** | VLAN em que entram os quadros recebidos **sem** marca | `ether3`: 99 |
+| **Tagged** | A porta envia e recebe quadros **com** a marca | `sfp-sfpplus1` (VLANs 10 e 99) e portas dos APs (VLANs 10 e 20) |
+| **Untagged** | A porta envia quadros **sem** a marca; o aparelho ligado nem sabe que existe VLAN | Portas dos APs e da CloudKey+ na VLAN 99 |
+| **PVID** | VLAN em que entram os quadros recebidos **sem** marca | `ether3` a `ether6`: 99 |
 | **Porta trunk** | Só tagged, várias VLANs | `sfp-sfpplus1` |
-| **Porta de acesso** | Só untagged, uma VLAN | Portas dos computadores no switch (VLAN 10) |
-| **Porta híbrida** | Untagged em uma VLAN e tagged em outras | `ether3`, a porta do AP |
-| **VLAN nativa** | Nome comum para a VLAN untagged de uma porta trunk ou híbrida | VLAN 99 na `ether3` |
+| **Porta de acesso** | Só untagged, uma VLAN | `ether6` (CloudKey+, VLAN 99) e portas dos computadores no switch (VLAN 10) |
+| **Porta híbrida** | Untagged em uma VLAN e tagged em outras | `ether3`, `ether4` e `ether5`, as portas dos APs |
+| **VLAN nativa** | Nome comum para a VLAN untagged de uma porta trunk ou híbrida | VLAN 99 nas portas dos APs |
 | **VLAN de gerenciamento** | VLAN onde ficam os endereços de gerência dos equipamentos | VLAN 99 |
 | **Frame types** | Quais quadros a porta aceita: todos, só com marca ou só sem marca | Ver seção 5.1 |
 | **Ingress filtering** | Descarta, na entrada, quadros de VLANs das quais a porta não é membro | Ligado em todas as portas |
 | **Porta da CPU** | A própria interface `bridge-lan`: é por ela que o tráfego chega às interfaces de VLAN do roteador | `bridge-lan` tagged nas três VLANs |
 
-> ⚠️ Faça este capítulo conectado na `ether9`, usando o **Safe Mode** em blocos ([como usar](04-configuracao-basica.md#antes-de-começar-como-usar-o-safe-mode)): ligue no início de cada seção, teste e confirme com `Ctrl+X` no fim dela. O VLAN filtering só é ativado no último passo, depois de tudo pronto.
+> ⚠️ Faça este capítulo conectado na `ether8`, usando o **Safe Mode** em blocos ([como usar](04-configuracao-basica.md#antes-de-começar-como-usar-o-safe-mode)): ligue no início de cada seção, teste e confirme com `Ctrl+X` no fim dela. O VLAN filtering só é ativado no último passo, depois de tudo pronto.
 
 ## 5.1 Bridge e portas trunk
 
@@ -35,8 +35,12 @@ add name=bridge-lan vlan-filtering=no protocol-mode=rstp frame-types=admit-only-
 /interface bridge port
 # Uplink do switch (trunk): só tráfego com tag
 add bridge=bridge-lan interface=sfp-sfpplus1 frame-types=admit-only-vlan-tagged ingress-filtering=yes
-# AP UniFi (híbrida): VLAN 99 sem tag (gestão do AP) e VLANs 10 e 20 com tag
-add bridge=bridge-lan interface=ether3 pvid=99 frame-types=admit-all ingress-filtering=yes
+# APs U7 Lite (híbridas): VLAN 99 sem tag (gestão do AP) e VLANs 10 e 20 com tag
+add bridge=bridge-lan interface=ether3 pvid=99 frame-types=admit-all ingress-filtering=yes comment="AP 1"
+add bridge=bridge-lan interface=ether4 pvid=99 frame-types=admit-all ingress-filtering=yes comment="AP 2"
+add bridge=bridge-lan interface=ether5 pvid=99 frame-types=admit-all ingress-filtering=yes comment="AP 3"
+# CloudKey+ (acesso): só VLAN 99, sem tag
+add bridge=bridge-lan interface=ether6 pvid=99 frame-types=admit-only-untagged-and-priority-tagged ingress-filtering=yes comment="CloudKey+"
 ```
 
 O que cada opção faz:
@@ -51,14 +55,14 @@ O que cada opção faz:
 
 ```routeros
 /interface bridge vlan
-add bridge=bridge-lan vlan-ids=10 tagged=bridge-lan,sfp-sfpplus1,ether3 comment="Corporativa"
-add bridge=bridge-lan vlan-ids=20 tagged=bridge-lan,ether3 comment="Visitantes"
-add bridge=bridge-lan vlan-ids=99 tagged=bridge-lan,sfp-sfpplus1 untagged=ether3 comment="Gestao"
+add bridge=bridge-lan vlan-ids=10 tagged=bridge-lan,sfp-sfpplus1,ether3,ether4,ether5 comment="Corporativa"
+add bridge=bridge-lan vlan-ids=20 tagged=bridge-lan,ether3,ether4,ether5 comment="Visitantes"
+add bridge=bridge-lan vlan-ids=99 tagged=bridge-lan,sfp-sfpplus1 untagged=ether3,ether4,ether5,ether6 comment="Gestao"
 ```
 
-A VLAN 20 só vai para o AP: visitantes não usam pontos de rede cabeados.
+A VLAN 20 só vai para os APs: visitantes não usam pontos de rede cabeados. A `ether6` aparece como untagged na VLAN 99; a documentação informa que portas com `frame-types=admit-only-untagged-and-priority-tagged` também entram sozinhas como untagged no PVID, então declarar aqui só deixa explícito.
 
-> **VLAN de gestão sem tag no AP.** O AP UniFi recebe o endereço de gerência pela VLAN 99 sem tag. Quem desligar o AP e ligar um notebook no cabo dele cai na VLAN 99. O firewall do [capítulo 6](06-firewall.md#61-estações-administrativas) limita esse risco: só as estações `ADMIN` gerenciam o roteador. A alternativa, passar a gestão do AP para uma VLAN com tag, depende da versão do UniFi e será tratada no [capítulo 7](07-wifi.md).
+> **VLAN de gestão sem tag nos APs.** Cada U7 Lite recebe o endereço de gerência pela VLAN 99 sem tag. Quem desligar um AP e ligar um notebook no cabo dele cai na VLAN 99. O firewall do [capítulo 6](06-firewall.md#61-estações-administrativas) limita esse risco: só as estações `ADMIN` gerenciam o roteador. A alternativa, passar a gestão do AP para uma VLAN com tag, depende da versão do UniFi e será tratada no [capítulo 7](07-wifi.md).
 
 ## 5.3 Interfaces e endereços das VLANs
 
@@ -101,14 +105,18 @@ add address=192.168.99.0/24 gateway=192.168.99.1 dns-server=192.168.99.1
 
 O lease curto na rede de visitantes libera os IPs mais rápido em ambientes com rotatividade.
 
-Para o AP sempre receber o mesmo IP, crie uma reserva depois que ele aparecer em `/ip dhcp-server lease print`:
+Para os APs e a CloudKey+ sempre receberem o mesmo IP, crie reservas pelo endereço MAC depois que eles aparecerem em `/ip dhcp-server lease print`. O MAC também vem na etiqueta de cada equipamento:
 
 ```routeros
-# Troque "U6" pelo nome do AP que aparece na coluna HOST-NAME
+# Troque cada AA:BB:CC:DD:EE:0x pelo MAC do equipamento
 /ip dhcp-server lease
-make-static [find host-name~"U6"]
-set [find host-name~"U6"] address=192.168.99.10 comment="AP UniFi"
+add server=dhcp-gestao mac-address=AA:BB:CC:DD:EE:01 address=192.168.99.11 comment="AP 1 (ether3)"
+add server=dhcp-gestao mac-address=AA:BB:CC:DD:EE:02 address=192.168.99.12 comment="AP 2 (ether4)"
+add server=dhcp-gestao mac-address=AA:BB:CC:DD:EE:03 address=192.168.99.13 comment="AP 3 (ether5)"
+add server=dhcp-gestao mac-address=AA:BB:CC:DD:EE:04 address=192.168.99.20 comment="CloudKey+ (ether6)"
 ```
+
+Se o equipamento já tiver recebido outro IP, desligue e religue a porta dele (ou reinicie o equipamento) para pegar o endereço reservado.
 
 ## 5.5 Configuração do switch
 
@@ -116,7 +124,7 @@ Os menus mudam de fabricante para fabricante, mas a lógica é a mesma:
 
 | Porta do switch | Modo | VLANs |
 |---|---|---|
-| Uplink SFP+ (para o RB4011) | Trunk | 10 e 99 com tag |
+| Uplink SFP+ (para o RB5009) | Trunk | 10 e 99 com tag |
 | Portas 1 a 48 (computadores) | Acesso | VLAN 10 sem tag |
 | Interface de gerência | – | VLAN 99, IP `192.168.99.2/24`, gateway `192.168.99.1` |
 
@@ -139,12 +147,13 @@ Ligue o Safe Mode antes deste comando. Depois, abra uma nova janela do Winbox em
 
 O switch chip só cuida da camada 2 (quadros dentro de uma VLAN). **Roteamento entre VLANs, firewall e NAT** só acontecem no switch chip em equipamentos com *L3 Hardware Offloading*, que a MikroTik lista na documentação. Os roteadores RB3011, RB4011 e RB5009 **não** estão nessa lista.
 
-### O que isso significa no RB4011 deste manual
+### O que isso significa no RB5009 deste manual
 
-- A documentação indica que o switch chip do RB4011 (RTL8367) consegue usar **VLAN filtering com hardware offload ao mesmo tempo**, a partir do RouterOS 7.
-- **Todo o tráfego entre VLANs e para a internet passa pela CPU** (4 núcleos ARM). Por isso o FastTrack do [capítulo 6](06-firewall.md#63-tráfego-entre-redes-forward-ipv4) faz diferença. Os testes de desempenho devem medir o tráfego roteado separado do tráfego dentro da mesma VLAN; a metodologia completa vem na validação científica do projeto (Fase 2).
-- O tráfego entre dois computadores da VLAN 10 fica no **switch externo** e nem chega ao RB4011.
-- Se a `sfp-sfpplus1` e a `ether3` estão ligadas ao switch chip ou direto à CPU, isso não foi confirmado na documentação consultada. Confira no equipamento:
+- Segundo a página oficial do produto, **todas as portas** do RB5009 (as 7 de 1G, a de 2,5G e a SFP+) estão ligadas a um switch chip Marvell, que se comunica com a CPU por uma linha de **10 Gbit/s full-duplex**.
+- A documentação indica que esse switch chip (88E6393X) consegue usar **VLAN filtering com hardware offload ao mesmo tempo**. Assim, o tráfego **dentro da mesma VLAN** entre portas do roteador (por exemplo, um notebook no Wi-Fi `Empresa` falando com um computador do switch, ou um AP falando com a CloudKey+) é repassado pelo switch chip, sem usar a CPU.
+- **Todo o tráfego entre VLANs e para a internet passa pela CPU** (4 núcleos ARM de 64 bits). Por isso o FastTrack do [capítulo 6](06-firewall.md#63-tráfego-entre-redes-forward-ipv4) faz diferença. Os testes de desempenho devem medir o tráfego roteado separado do tráfego dentro da mesma VLAN; a metodologia completa vem na validação científica do projeto (Fase 2).
+- O tráfego entre dois computadores da VLAN 10 fica no **switch externo** e nem chega ao RB5009.
+- Confira no equipamento que as portas da bridge estão com hardware offload ativo:
 
 ```routeros
 /interface ethernet switch print
@@ -169,7 +178,7 @@ Dados das páginas oficiais dos produtos e das tabelas de *Bridge Hardware Offlo
 Leitura da tabela:
 
 - **RB3011:** com VLAN filtering, a bridge passa a depender da CPU. Para VLANs com switching em hardware nesse modelo, a documentação indica outro método (configuração de VLAN pelo menu do switch).
-- **RB4011 e RB5009:** fazem VLAN filtering no switch chip, mas roteiam pela CPU. Para comparar o desempenho de roteamento entre os dois, use os testes da MikroTik publicados na página de cada produto ou, melhor, a bancada da Fase 2.
+- **RB4011 e RB5009:** fazem VLAN filtering no switch chip, mas roteiam pela CPU. O RB5009 é o roteador de referência deste manual; o RB4011 era o das versões anteriores, e os comandos servem para os dois, ajustando os nomes das portas. Para comparar o desempenho de roteamento entre os dois, use os testes da MikroTik publicados na página de cada produto ou, melhor, a bancada da Fase 2.
 - **CRS326 e CRS317:** são switches. Podem rotear entre VLANs no próprio chip, mas o processador é fraco para firewall e NAT feitos pela CPU. Neste manual, o papel deles seria o de **switch** da rede, não o de roteador de borda.
 
 > O prompt do projeto cita um "CRS316". Não há modelo com esse nome no catálogo atual da MikroTik. A tabela traz o **CRS317-1G-16S+RM**, o mais próximo, até o responsável confirmar o modelo pretendido. O CRS326 também tem outras versões (por exemplo CRS326-24S+2Q+RM e CRS326-4C+20G+2Q+RM, com switch chip 98DX8332), com recursos diferentes.
@@ -177,7 +186,7 @@ Leitura da tabela:
 ## Checklist do capítulo
 
 - [ ] Um computador no switch recebe IP `192.168.10.x`
-- [ ] O AP recebe IP `192.168.99.x` (e depois a reserva `.10`)
+- [ ] Os 3 APs recebem os IPs reservados `192.168.99.11` a `.13`, e a CloudKey+ o `192.168.99.20`
 - [ ] O switch responde em `192.168.99.2`
 - [ ] `/interface bridge vlan print` mostra as portas corretas em cada VLAN
 - [ ] `/interface bridge port print` conferido e portas com flag `H` (hardware offload) anotadas
