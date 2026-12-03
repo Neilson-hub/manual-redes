@@ -193,7 +193,7 @@ A matriz abaixo corresponde exatamente às regras das seções 6.2 a 6.4. Se uma
 | **Gestão: demais aparelhos** | ❌** | ❌ | ❌ | ✅ mesma rede |
 | **Internet** | – | ❌ | ❌ | ❌ |
 
-\* Entre visitantes, quem bloqueia é o isolamento de clientes do AP ([capítulo 7](07-wifi.md)).
+\* Entre visitantes, quem bloqueia é o isolamento de clientes do AP, que só vale dentro do mesmo AP. Entre APs diferentes, veja as opções do [capítulo 7](07-wifi.md#isolamento-de-visitantes-com-três-aps).
 \*\* Exceto a CloudKey+ `192.168.99.20`, se a regra opcional da seção 6.3 for aplicada.
 
 O tráfego dentro da mesma VLAN não passa pelo roteador e não depende do firewall.

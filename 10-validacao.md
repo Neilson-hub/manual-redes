@@ -42,7 +42,8 @@ Depois, em qualquer aparelho da VLAN 10, abra `http://192.168.10.50:3000` no nav
 | # | Teste | Como fazer | Esperado | Resultado | Observação |
 |---|---|---|---|---|---|
 | 6 | Visitante não alcança a equipe | Do Wi-Fi de visitantes, ping para um PC da VLAN 10 | Sem resposta | ☐ OK ☐ Falha | |
-| 7 | Visitantes isolados entre si | Ping entre dois celulares no SSID `Visitantes` | Sem resposta | ☐ OK ☐ Falha | |
+| 7 | Visitantes isolados entre si | Ping entre dois celulares no SSID `Visitantes`, **no mesmo AP** | Sem resposta | ☐ OK ☐ Falha | |
+| 7a | Visitantes em APs diferentes | Ping entre dois celulares no SSID `Visitantes`, cada um em um AP | Opção A do [capítulo 7](07-wifi.md#isolamento-de-visitantes-com-três-aps): responde. Opção B: sem resposta | ☐ OK ☐ Falha | Anote a opção usada |
 | 8 | VLANs isoladas no nível 2 | Wireshark em um PC da VLAN 10 por 5 minutos, filtro `arp or dhcp` | Só aparecem endereços `192.168.10.x` | ☐ OK ☐ Falha | |
 | 9 | Gerência protegida | Winbox em `192.168.10.1` a partir da VLAN 10 | Não conecta | ☐ OK ☐ Falha | |
 | 10 | Gerência só das estações `ADMIN` | Winbox em `192.168.99.1` a partir de `192.168.99.30` e, depois, de outro aparelho da VLAN 99 | Conecta só da `192.168.99.30` | ☐ OK ☐ Falha | |

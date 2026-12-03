@@ -508,3 +508,53 @@ Por decisão do responsável em 03/12/2026, o manual passa a usar como referênc
 1. Avaliar esta entrega.
 2. Informar a versão do UniFi Network instalada na CloudKey+ (entrega 1-F).
 3. Decidir se o prompt da Fase 2 passa a usar o RB5009 como equipamento de bancada.
+
+---
+
+## Entrega 1-F: UniFi conferido na documentação oficial
+
+**Branch:** `fase-1/1f-unifi` (criada a partir de `fase-1/1g-rb5009`). **Data:** 03/12/2026.
+
+### 1. Contexto
+
+O responsável informou que a CloudKey+ é mantida sempre na versão mais recente do UniFi Network. Na data desta entrega, a versão oficial mais recente publicada pela Ubiquiti era a **11.1.61**. O capítulo 7 registra essa data e versão, e orienta anotar a versão instalada a cada atualização.
+
+### 2. Correções
+
+| Item | Antes | Depois | Fonte |
+|---|---|---|---|
+| Tipo de rede no UniFi | "VLAN Only" | **Router: Third-party Gateway**, com o mesmo VLAN ID do MikroTik | Creating Virtual Networks (VLANs) |
+| Credenciais padrão do AP antes da adoção | `ubnt`/`ubnt` "a confirmar" | `ui`/`ui` (`ubnt`/`ubnt` em equipamentos mais antigos); SSH ativo por padrão nos APs | Connecting to UniFi with Debug Tools & SSH |
+| Senha SSH depois da adoção | Não citada | Sequência aleatória, em UniFi Devices → Device Updates and Settings → Device SSH Settings | Mesma página |
+| Adoção na mesma VLAN | "normalmente encontra sozinho" | Aparece como **Pending Adoption**; exige TCP 8080 e UDP 10001; `set-inform` como último recurso, podendo ser repetido | UniFi - Device Adoption; Remote Adoption (Layer 3) |
+| **Isolamento de visitantes** | Client Device Isolation tratado como isolamento completo | Vale **só dentro do mesmo AP**. Com três APs, visitantes em APs diferentes se alcançam pela VLAN 20 do RB5009. Duas opções documentadas (A: só o AP; B: *split horizon* no RB5009) | Implementing Network and Client Isolation in UniFi; Bridging and Switching (MikroTik) |
+| Network Isolation e Device Isolation (ACL) do UniFi | Não citados | Indisponíveis com gateway de terceiros; a separação entre VLANs fica no firewall do MikroTik | Implementing Network and Client Isolation in UniFi |
+
+### 3. Arquivos alterados
+
+| Arquivo | Alteração |
+|---|---|
+| `07-wifi.md` | Status, 7.1 (versão), 7.2 (adoção e SSH), 7.3 (Third-party Gateway), 7.4 (nova subseção de isolamento entre APs), checklist |
+| `06-firewall.md` | Nota da matriz: isolamento do AP só vale no mesmo AP |
+| `10-validacao.md` | Teste 7 restrito ao mesmo AP; novo teste 7a entre APs |
+| `11-referencias.md` | Cinco páginas da Ubiquiti e as notas da versão 11.1.61 |
+
+### 4. Testes realizados
+
+| Teste | Resultado |
+|---|---|
+| Páginas oficiais lidas (help.ui.com e community.ui.com) | OK, pelo navegador; o acesso automatizado direto foi recusado pelo site (HTTP 403) |
+| Blocos de código e âncoras internas | OK |
+| Execução em equipamento | **Não realizada** |
+
+### 5. Limitações e riscos residuais
+
+- A interface do UniFi muda entre versões. Como a CloudKey+ é atualizada sempre, os caminhos de menu podem mudar depois desta data.
+- Não foi confirmado em documentação que a versão 11.1.61 já está disponível para a CloudKey+ (as atualizações podem ser liberadas aos poucos).
+- **Opção B (split horizon):** a MikroTik informa que ela desliga o hardware offload das portas. O efeito sobre adoção, atualização dos APs e *roaming* entre APs não foi verificado e precisa de teste em bancada.
+- O comando `set-inform` usa a porta 8080 da CloudKey+, conforme a documentação; não foi executado.
+
+### 6. Pendências para o responsável
+
+1. Avaliar esta entrega.
+2. Escolher a opção de isolamento de visitantes entre APs (A ou B). A opção B só deve ir para produção depois do teste em bancada.

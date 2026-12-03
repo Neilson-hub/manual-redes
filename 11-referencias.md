@@ -22,7 +22,12 @@
 
 ## Outras fontes
 
-- [Central de ajuda da Ubiquiti (UniFi)](https://help.ui.com/): adoção de APs, redes e SSIDs no UniFi Network.
+- [Central de ajuda da Ubiquiti (UniFi)](https://help.ui.com/): adoção de APs, redes e SSIDs no UniFi Network. Páginas usadas no [capítulo 7](07-wifi.md), consultadas em 03/12/2026:
+  - [Creating Virtual Networks (VLANs)](https://help.ui.com/hc/en-us/articles/9761080275607): rede com *Third-party Gateway*.
+  - [Implementing Network and Client Isolation in UniFi](https://help.ui.com/hc/en-us/articles/18965560820247): alcance do *Client Device Isolation*.
+  - [UniFi - Device Adoption](https://help.ui.com/hc/en-us/articles/360012622613) e [Remote Adoption (Layer 3)](https://help.ui.com/hc/en-us/articles/204909754): portas e `set-inform`.
+  - [Connecting to UniFi with Debug Tools & SSH](https://help.ui.com/hc/en-us/articles/204909374): SSH e credenciais padrão.
+  - [Notas da versão 11.1.61 do UniFi Network](https://community.ui.com/releases/UniFi-Network-Application-11-1-61/d5c47b21-996c-4386-bee9-18643d92b2e7).
 - [NTP.br](https://ntp.br/): servidores de hora oficiais do Brasil usados no capítulo 4.
 - [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737): faixas de IP reservadas para documentação, usadas nos exemplos de links de internet.
 - [OpenSpeedTest](https://openspeedtest.com/): servidor de teste de velocidade para a rede interna, usado no capítulo 10.
