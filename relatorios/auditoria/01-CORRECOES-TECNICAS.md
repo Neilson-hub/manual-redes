@@ -558,3 +558,7 @@ O responsável informou que a CloudKey+ é mantida sempre na versão mais recent
 
 1. Avaliar esta entrega.
 2. Escolher a opção de isolamento de visitantes entre APs (A ou B). A opção B só deve ir para produção depois do teste em bancada.
+
+### 7. Decisão do responsável
+
+Em 03/12/2026, o responsável aprovou a entrega 1-F e escolheu a **opção A** (só o isolamento do AP). O capítulo 7 já a trata como padrão. A opção B fica documentada como alternativa, sem uso previsto.
